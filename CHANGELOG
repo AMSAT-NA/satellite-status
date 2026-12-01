@@ -531,3 +531,14 @@ CHANGE LOG:
       the deprecated mb_ereg_* functions. A new smoke test checks the
       frontend image has it.
       (Issue #37, PR #77)
+
+2026-12-01:
+    - Report form: the Date Heard day list only offers days that exist
+      in the chosen month and year (28-31), so dates like Nov 31 or
+      Feb 30 can no longer be picked; a day that no longer exists drops
+      to the month's last day. The current month and day are selected
+      instead of repeated as an extra first option. submit.php now
+      rejects a non-calendar date with a clear message before the
+      confirmation page, instead of the API failing it after "Yes" with
+      a generic error. No API change.
+      (Issue #83, PR #84)
