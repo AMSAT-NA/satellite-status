@@ -854,61 +854,64 @@ if ($aCatalog === null) {
 <tr>
 <td><font size=4><b>Date Heard</b></font></td>
 <td>
-<select name=SatMonth>
-<?php printf("<option value=%s>%s", date("m"), date("M")); ?>
-<option value="01">Jan
-<option value="02">Feb
-<option value="03">Mar
-<option value="04">Apr
-<option value="05">May
-<option value="06">Jun
-<option value="07">Jul
-<option value="08">Aug
-<option value="09">Sep
-<option value="10">Oct
-<option value="11">Nov
-<option value="12">Dec
+<?php
+// Issue #83: the day list only offers days that exist in the selected
+// month. It's rendered here for the current month (today selected), and
+// syncDateHeardDays() below rebuilds it when the month or year changes.
+// submit.php's checkdate() stays the authoritative check.
+$todayYear = (int) gmdate('Y');
+$todayMonth = (int) gmdate('n');
+$todayDay = (int) gmdate('j');
+$daysThisMonth = (int) gmdate('t');
+?>
+<select name="SatMonth" id="SatMonth">
+<?php for ($m = 1; $m <= 12; $m++): ?>
+<option value="<?php printf('%02d', $m); ?>"<?php echo $m === $todayMonth ? ' selected' : ''; ?>><?php echo gmdate('M', gmmktime(0, 0, 0, $m, 1, 2000)); ?></option>
+<?php endfor; ?>
 </select>
-<select name=SatDay>
-<?php printf("<option value=%s>%s", date("d"), date("d")); ?>
-<option value="01">01
-<option value="02">02
-<option value="03">03
-<option value="04">04
-<option value="05">05
-<option value="06">06
-<option value="07">07
-<option value="08">08
-<option value="09">09
-<option value="10">10
-<option value="11">11
-<option value="12">12
-<option value="13">13
-<option value="14">14
-<option value="15">15
-<option value="16">16
-<option value="17">17
-<option value="18">18
-<option value="19">19
-<option value="20">20
-<option value="21">21
-<option value="22">22
-<option value="23">23
-<option value="24">24
-<option value="25">25
-<option value="26">26
-<option value="27">27
-<option value="28">28
-<option value="29">29
-<option value="30">30
-<option value="31">31
+<select name="SatDay" id="SatDay">
+<?php for ($d = 1; $d <= $daysThisMonth; $d++): ?>
+<option value="<?php printf('%02d', $d); ?>"<?php echo $d === $todayDay ? ' selected' : ''; ?>><?php printf('%02d', $d); ?></option>
+<?php endfor; ?>
 </select>
 
 
-<select name="SatYear">
-<option value="<?php echo date("Y");?>" selected><?php echo date("Y");?></option>
-<option value="<?php echo date("Y",strtotime("-1 year")); ?>"><?php echo date("Y",strtotime("-1 year")); ?></option>
+<select name="SatYear" id="SatYear">
+<option value="<?php echo $todayYear; ?>" selected><?php echo $todayYear; ?></option>
+<option value="<?php echo $todayYear - 1; ?>"><?php echo $todayYear - 1; ?></option>
 </select>
+<script>
+  // Issue #83: keep SatDay to the days that exist in the chosen month and
+  // year (28-31). If the selected day no longer exists (31 -> Nov), fall
+  // back to the month's last day. Also runs once on load, in case the
+  // browser restored a different month/year on back navigation.
+  (function () {
+    var month = document.getElementById('SatMonth');
+    var day = document.getElementById('SatDay');
+    var year = document.getElementById('SatYear');
+    if (!month || !day || !year) {
+      return;
+    }
+
+    function syncDateHeardDays() {
+      // Day 0 of the next month is the last day of this one.
+      var last = new Date(Date.UTC(parseInt(year.value, 10), parseInt(month.value, 10), 0)).getUTCDate();
+      var chosen = Math.min(parseInt(day.value, 10) || 1, last);
+      while (day.options.length > last) {
+        day.remove(day.options.length - 1);
+      }
+      for (var d = day.options.length + 1; d <= last; d++) {
+        var label = (d < 10 ? '0' : '') + d;
+        day.add(new Option(label, label));
+      }
+      day.value = (chosen < 10 ? '0' : '') + chosen;
+    }
+
+    month.addEventListener('change', syncDateHeardDays);
+    year.addEventListener('change', syncDateHeardDays);
+    syncDateHeardDays();
+  })();
+</script>
 </td></tr>
 <tr>
 <td><font size=4><b>Time Heard (UTC)</b></font></td>

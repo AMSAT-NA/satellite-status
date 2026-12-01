@@ -63,6 +63,19 @@ if ($submit)
  $SatTime = sprintf('%02d:%s', (int) $timeParts[1], $timeParts[2]);
  [$SatHour, $SatMinute] = explode(':', $SatTime);
 
+ // Issue #83: error if the date isn't a real calendar date (Nov 31,
+ // Feb 29 outside a leap year). The form's day list only offers valid
+ // days, but that's browser-side; this is the authoritative check, and it
+ // runs before the confirmation page so the user sees why. The API's
+ // api_parse_observation_time() would reject it too, but only after
+ // "Yes", with a generic error.
+ if (!ctype_digit((string) $SatYear) || !ctype_digit((string) $SatMonth) || !ctype_digit((string) $SatDay)
+     || !checkdate((int) $SatMonth, (int) $SatDay, (int) $SatYear)) {
+    echo "<br><br><div style=\" font-family: Helvetica,Arial,sans-serif;padding: 10px; font-size:20px; width: 50%; margin: 0 auto; color: #a94442;background-color: #f2dede;border-color: #ebccd1;\">The date heard you entered is not a valid calendar date</div>";
+    echo "<br><br><center><a href=\"index.php\">Go back</a></center>";
+    exit;
+ }
+
  // Error if time/date submitted is in the future (Assumed to be UTC, as that is specified on the page)
  $SubmittedDateTime = $SatYear . "-" . $SatMonth . "-" . $SatDay . "T" . $SatHour . ":" . $SatMinute . ":00+0000";
  $CurrentDateTime = gmdate(DATE_ISO8601);
