@@ -542,3 +542,12 @@ CHANGE LOG:
       confirmation page, instead of the API failing it after "Yes" with
       a generic error. No API change.
       (Issue #83, PR #84)
+
+2026-12-05:
+    - Automatic base-image updates: Dockerfile base images (and the MariaDB image in deploy/docker-compose.yml) are pinned to a
+      digest (tag@sha256) and Dependabot checks them daily, along with
+      GitHub Actions weekly. Digest, patch and minor updates merge and
+      deploy automatically once the PR's checks pass
+      (dependabot-automerge.yml); major updates, and MariaDB minor updates, wait for review. Deploy
+      results and updates needing review are posted to Discord. Dependabot
+      PRs do not add CHANGELOG entries. (PR #85)
