@@ -4,7 +4,7 @@
 # The web code is api/v1/*.php and lib/; image-only files (the gpdata-sync
 # CLI job, its crontab, the entrypoint) are in api/v1/docker/. The /api
 # versions index (#38) is served by api-v2 (api/v2/src/routes/versions.ts).
-FROM php:8.6-apache
+FROM php:8.6-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
 
 RUN docker-php-ext-install mysqli \
     && apt-get update \
