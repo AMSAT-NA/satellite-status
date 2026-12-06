@@ -9,6 +9,10 @@ updates:
       - "/api/v1"
       - "/api/v2"
       - "/frontend/v1"
+    ignore:
+      # Node: LTS (even-numbered) releases only; odd releases have short support.
+      - dependency-name: "node"
+        versions: ["27.x", "29.x", "31.x"]
     schedule:
       interval: daily
       time: "06:00"
