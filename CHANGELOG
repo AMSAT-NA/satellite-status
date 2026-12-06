@@ -551,3 +551,11 @@ CHANGE LOG:
       (dependabot-automerge.yml); major updates, and MariaDB minor updates, wait for review. Deploy
       results and updates needing review are posted to Discord. Dependabot
       PRs do not add CHANGELOG entries. (PR #85)
+
+2026-12-06:
+    - Dependabot updates of every kind (base images, GitHub Actions) now
+      wait out a cooldown (patch 3 days, minor 7, major 30; security
+      updates are not delayed) and then merge and deploy automatically
+      unless they are major. A daily digest of deploys, merges, PRs
+      waiting for review and failed runs is posted to Discord.
+      (PR #85)
