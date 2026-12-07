@@ -6,7 +6,7 @@
     "require-dev": {
         "guzzlehttp/guzzle": "^7.8",
         "phpunit/phpunit": "^10.5",
-        "symfony/finder": "^7.0",
+        "symfony/finder": "^8.2",
         "symfony/yaml": "^8.2",
         "zircote/swagger-php": "^5.8"
     },
