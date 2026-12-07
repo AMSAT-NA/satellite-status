@@ -543,19 +543,14 @@ CHANGE LOG:
       a generic error. No API change.
       (Issue #83, PR #84)
 
-2026-12-05:
-    - Automatic base-image updates: Dockerfile base images (and the MariaDB image in deploy/docker-compose.yml) are pinned to a
-      digest (tag@sha256) and Dependabot checks them daily, along with
-      GitHub Actions weekly. Digest, patch and minor updates merge and
-      deploy automatically once the PR's checks pass
-      (dependabot-automerge.yml); major updates, and MariaDB minor updates, wait for review. Deploy
-      results and updates needing review are posted to Discord. Dependabot
-      PRs do not add CHANGELOG entries. (PR #85)
-
-2026-12-06:
-    - Dependabot updates of every kind (base images, GitHub Actions) now
-      wait out a cooldown (patch 3 days, minor 7, major 30; security
-      updates are not delayed) and then merge and deploy automatically
-      unless they are major. A daily digest of deploys, merges, PRs
-      waiting for review and failed runs is posted to Discord.
-      (PR #85)
+2026-12-07:
+    - Automatic dependency updates: Dockerfile base images (and the
+      MariaDB image in deploy/docker-compose.yml) are pinned to a digest
+      (tag@sha256). Dependabot checks the images daily and GitHub
+      Actions, Composer and npm (root and api/v2) weekly, waiting out a
+      3-day cooldown on new releases (security updates are not delayed).
+      Digest, patch and minor updates merge and deploy automatically once
+      the PR's checks pass (dependabot-automerge.yml); major updates, and
+      MariaDB minor updates, wait for review. Deploy results, updates
+      needing review and a daily digest are posted to Discord.
+      Dependabot PRs do not add CHANGELOG entries. (PR #85)
