@@ -16,18 +16,18 @@
   },
   "dependencies": {
     "@fastify/swagger": "^9.9.5",
-    "@fastify/swagger-ui": "^6.1.4",
+    "@fastify/swagger-ui": "^6.1.5",
     "@fastify/type-provider-typebox": "^6.3.0",
     "ajv-formats": "^3.0.1",
     "fastify": "^5.12.8",
     "kysely": "^0.29.9",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.26.1",
     "typebox": "^1.4.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "kysely-codegen": "^0.20.0",
     "typescript": "~6.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
