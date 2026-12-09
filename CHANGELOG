@@ -544,6 +544,16 @@ CHANGE LOG:
       (Issue #83, PR #84)
 
 2026-12-07:
+    - Automatic dependency updates: Dockerfile base images (and the
+      MariaDB image in deploy/docker-compose.yml) are pinned to a digest
+      (tag@sha256). Dependabot checks the images daily and GitHub
+      Actions, Composer and npm (root and api/v2) weekly, waiting out a
+      3-day cooldown on new releases (security updates are not delayed).
+      Digest, patch and minor updates merge and deploy automatically once
+      the PR's checks pass (dependabot-automerge.yml); major updates, and
+      MariaDB minor updates, wait for review. Deploy results, updates
+      needing review and a daily digest are posted to Discord.
+      Dependabot PRs do not add CHANGELOG entries. (PR #85)
     - Banner template: content/banner.md.example now starts from the
       light blue HTML information box the live banners on
       status.amsat.org and predict.amsat.org use, with the same colours,

@@ -30,7 +30,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       api-v2: ${{ steps.filter.outputs.api_v2 }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -59,7 +59,7 @@ jobs:
       needs.changes.outputs.api-v2 == 'true' ||
       github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: docker/setup-buildx-action@v4
 
@@ -115,7 +115,7 @@ jobs:
       id-token: write   # required for OIDC token request
       contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Azure login (OIDC)
         uses: azure/login@v3
@@ -206,7 +206,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Configure SSH
         run: |
@@ -263,6 +263,9 @@ jobs:
 
   # ── Job 5: Deploy (main branch only, after job 4) ────────────────────────────
   deploy:
+    concurrency:
+      group: deploy-azure193-${{ github.repository }}
+      cancel-in-progress: false
     name: Deploy
     runs-on: ubuntu-latest
     needs: [ci, changes, configure-env]
@@ -317,3 +320,35 @@ jobs:
             S=$(curl -s -L -o /dev/null -w "%{http_code}" "$U")
             echo "$U -> $S"; [ "$S" = "200" ]
           done
+
+  # ── Discord: deploy result ───────────────────────────────────────────────────
+  # Needs the DISCORD_WEBHOOK_URL Actions secret (org-level). Silent if unset.
+  notify:
+    name: Discord notification
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    if: |
+      always() &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ) &&
+      needs.deploy.result != 'skipped'
+    steps:
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.deploy.result }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$DISCORD_WEBHOOK_URL" ] || { echo "No DISCORD_WEBHOOK_URL secret; skipping"; exit 0; }
+          repo="${GITHUB_REPOSITORY#*/}"
+          subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message | split("\n")[0]')
+          author=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.author.login // .commit.author.name')
+          link="[\`${SHA:0:7}\`](https://github.com/$GITHUB_REPOSITORY/commit/$SHA)"
+          case "$RESULT" in
+            success) msg="✅ **$repo** deployed to azure193 — $link $subject (by $author)" ;;
+            *)       msg="❌ **$repo** deploy **$RESULT** — $link $subject (by $author). [Run]($RUN_URL)" ;;
+          esac
+          jq -n --arg c "$msg" '{content: $c, flags: 4}' |
+            curl -sf -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK_URL"
