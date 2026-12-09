@@ -554,3 +554,9 @@ CHANGE LOG:
       MariaDB minor updates, wait for review. Deploy results, updates
       needing review and a daily digest are posted to Discord.
       Dependabot PRs do not add CHANGELOG entries. (PR #85)
+    - Banner template: content/banner.md.example now starts from the
+      light blue HTML information box the live banners on
+      status.amsat.org and predict.amsat.org use, with the same colours,
+      and explains why it's HTML (Markdown can't set colours, and isn't
+      converted inside an HTML block). A plain Markdown example is kept
+      for announcements without the box. No code change. (PR #86)
