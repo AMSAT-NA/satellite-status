@@ -125,6 +125,14 @@ Public Swagger documentation is available at `/api/v1/docs.php`.
 
 **Building on the API?** Read the [usage guidelines](https://status.amsat.org/api/v1/overview.php#usage) first: identify your client with a descriptive `User-Agent`, poll no more often than every 5 minutes, and submit only real observations made by the operator whose callsign the report carries (apps submitting on their users' behalf are welcome). Report data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with attribution.
 
+### Known API consumers
+Projects known to use the API. Building something on it? Open an issue or PR to be listed (or removed).
+
+| Project | Website | Developer |
+|---|---|---|
+| Ionaut | [App Store](https://apps.apple.com/app/id6791164341) | Reiner Klohn, A65RW |
+| QSL Shack | [qslshack.com](https://qslshack.com) | [Contact form](https://qslshack.com/contact) |
+
 Available API surfaces:
 - `GET /api/v1/catalog.php` lists satellites with links and optional report statistics.
 - `GET /api/v1/reports.php` searches recent reports by satellite, time window, callsign, grid square, and status.
