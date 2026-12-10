@@ -565,4 +565,4 @@ CHANGE LOG:
     - README: added a "Known API consumers" list (Ionaut, QSL Shack).
       User-Agent strings are deliberately not published there, so the
       list can't be used to impersonate an approved client. Docs only.
-      (PR #TBD)
+      (PR #100)
