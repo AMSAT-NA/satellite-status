@@ -173,5 +173,9 @@ dispatches `cd.yml` on the new commit (a `GITHUB_TOKEN` push doesn't start workf
   `dependabot-automerge.yml` waits for the PR's original CI run, which failed, so it leaves the PR for a person.
   That's intended: a change to the published document deserves a look. Dependabot also stops rebasing a branch
   someone else has pushed to; comment `@dependabot recreate` if it needs a fresh one.
+- **"Action required" runs on the bot's commit are expected.** GitHub records the `pull_request` runs for a
+  commit pushed by `github-actions[bot]` as waiting for approval instead of running them. Don't approve them:
+  the dispatched `cd.yml` run on the same commit supplies the checks. CodeQL doesn't re-run on that commit,
+  which only changes generated JSON.
 - **Forks** can't be pushed with `GITHUB_TOKEN`; contributors from forks still regenerate by hand.
 
