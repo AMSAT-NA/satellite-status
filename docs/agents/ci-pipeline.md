@@ -132,3 +132,22 @@ handling, deploy-time versioning) lives in [CD_NOTES.md](/CD_NOTES.md) and
 bundle covers judgment calls specific to the CI *gate* (this doc) and to deploy-time versioning
 (see [deploy-versioning.md](deploy-versioning.md)); the root-level notes files are the CD system of
 record.
+
+## Update: code scanning (CodeQL) and secret scanning
+
+[.github/workflows/codeql.yml](/.github/workflows/codeql.yml) runs CodeQL (`security-extended` queries) for
+`actions` and `javascript-typescript` on every PR, on `main` and weekly. Results show on the PR and under
+Security → Code scanning. It follows the org standard in amsat-it-infra
+[`docs/agents/REPO-SECURITY.md`](https://github.com/AMSAT-NA/amsat-it-infra/blob/main/docs/agents/REPO-SECURITY.md)
+and its template; change the template there first.
+
+- **PHP isn't covered.** CodeQL has no PHP support, so api/v1 and frontend/v1 are scanned only through
+  Dependabot alerts on their Composer dependencies. `check-php-syntax` and PHPUnit remain the PHP gate.
+- **Separate from the CI gate.** CodeQL is its own workflow, not a job in `ci.yml`, so Dependabot auto-merge
+  (which waits for `ci.yml`) doesn't wait for it. It isn't a required check yet; fix a new high or critical
+  alert before merging.
+- **Advanced setup only.** Leave CodeQL default setup off in the repo settings: GitHub rejects the
+  workflow's uploads while it's on.
+- **Secret scanning and push protection** are repo settings an admin turns on (same doc).
+- **Dependabot secrets:** jobs that read secrets fail on Dependabot PRs unless the secret also exists as a
+  *Dependabot* secret. `check-gpdata-feed` needs `GPDATA_SYNC_TOKEN` there.
