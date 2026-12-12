@@ -569,3 +569,10 @@ CHANGE LOG:
       doesn't support it); Composer dependencies stay covered by
       Dependabot alerts. Follows the AMSAT-NA repository security
       standard in amsat-it-infra. No app change. (PR #102)
+    - openapi.json is regenerated automatically: on every PR that changes
+      api/v1, composer.json or composer.lock, a workflow regenerates
+      api/v1/openapi.json with swagger-php in the same PHP image as CI,
+      commits it to the branch if it changed, and re-runs the checks. The
+      stale-openapi.json check stays, but no longer needs a manual fix on
+      every API change. No API change. (PR #102)
+

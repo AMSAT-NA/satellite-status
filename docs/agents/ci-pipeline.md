@@ -151,3 +151,27 @@ and its template; change the template there first.
 - **Secret scanning and push protection** are repo settings an admin turns on (same doc).
 - **Dependabot secrets:** jobs that read secrets fail on Dependabot PRs unless the secret also exists as a
   *Dependabot* secret. `check-gpdata-feed` needs `GPDATA_SYNC_TOKEN` there.
+
+## Update: openapi.json is regenerated on PRs
+
+`api/v1/openapi.json` is generated from `api/v1/openapi_spec.php` (`composer openapi`) and committed, and
+`composer-platform` fails if the committed copy is stale. That check failed on most PRs that touched the
+spec or the API version (#57, #64, #71, the paging branch) and on the swagger-php 7 bump (#93), because the
+file wasn't regenerated, or was regenerated with a different swagger-php or PHP version.
+
+[.github/workflows/openapi-sync.yml](/.github/workflows/openapi-sync.yml) now runs on every same-repo PR that
+changes `api/v1/`, `composer.json` or `composer.lock`. It regenerates the file in the same `php:X-cli` image as
+CI (X read from `api/v1/Dockerfile`), and if it changed, commits it to the branch as `github-actions[bot]` and
+dispatches `cd.yml` on the new commit (a `GITHUB_TOKEN` push doesn't start workflows). Decided 2026-12-12.
+
+- **The check stays.** `composer-platform` is still the gate; the first CI run on a stale commit fails, and the
+  dispatched run on the regenerated commit passes.
+- **Pull before pushing again** after the bot commits, or the push is rejected.
+- **Still regenerate locally when you can** (`composer openapi`), and review the generated diff: the
+  committed file is what API consumers read.
+- **Dependabot PRs:** a swagger-php update that changes the output gets the regenerated commit, but
+  `dependabot-automerge.yml` waits for the PR's original CI run, which failed, so it leaves the PR for a person.
+  That's intended: a change to the published document deserves a look. Dependabot also stops rebasing a branch
+  someone else has pushed to; comment `@dependabot recreate` if it needs a fresh one.
+- **Forks** can't be pushed with `GITHUB_TOKEN`; contributors from forks still regenerate by hand.
+
