@@ -263,13 +263,16 @@ jobs:
         # different key order.
         # Compares file contents directly (not git diff): inside the CI
         # container git can report a stat-only change as a difference.
+        # On same-repo PRs, openapi-sync.yml regenerates and commits the file
+        # and re-runs CD, so a failure here is usually fixed by itself within
+        # a few minutes (pull before pushing again).
         run: |
           cp api/v1/openapi.json /tmp/openapi.committed.json
           php composer.phar run openapi
           if ! cmp -s /tmp/openapi.committed.json api/v1/openapi.json; then
             diff -u /tmp/openapi.committed.json api/v1/openapi.json | tee /tmp/openapi.diff
             # Surface the diff in the run summary as an annotation too.
-            echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json. Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+            echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json (on same-repo PRs the Sync openapi.json workflow does this for you). Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
             exit 1
           fi
 
