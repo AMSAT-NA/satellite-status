@@ -13,7 +13,7 @@
             "name": "Apache-2.0",
             "url": "https://www.apache.org/licenses/LICENSE-2.0"
         },
-        "version": "0.0-stale-test"
+        "version": "1.5"
     },
     "servers": [
         {
