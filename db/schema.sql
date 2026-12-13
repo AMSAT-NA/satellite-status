@@ -10,7 +10,7 @@
 -- Since 2026-12 this file is the TARGET state: every migration in
 -- db/migrations/ applied. Production catches up when each migration is run
 -- by hand (docs/agents/db-iterations.md). All tables are
--- utf8mb4 / utf8mb4_uca1400_ai_ci (2026_12_13_utf8mb4.sql); CI fails on
+-- utf8mb4 / utf8mb4_uca1400_ai_ci (2026_12_13_1_utf8mb4.sql); CI fails on
 -- the old 3-byte character set here.
 
 CREATE TABLE `satellite` (
@@ -73,10 +73,36 @@ CREATE TABLE `gpdata_sync_run` (
   KEY `idx_gpdata_sync_run_started_at` (`started_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
+-- Everyone who can sign in (#75, docs/agents/admin-auth.md). `password` is
+-- a bcrypt hash; frontend-v1's admin/login.php still reads it by this name.
+-- Only is_admin = 1 users can use the v2 admin; disabled_at blocks sign-in.
 CREATE TABLE `users` (
-  `id`       int(11)      NOT NULL AUTO_INCREMENT,
-  `username` varchar(255) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `email`    varchar(255) NOT NULL,
-  PRIMARY KEY (`id`)
+  `id`                     int(11)          NOT NULL AUTO_INCREMENT,
+  `username`               varchar(255)     NOT NULL,
+  `password`               varchar(255)     NOT NULL,
+  `email`                  varchar(255)     NOT NULL,
+  `display_name`           varchar(255)     DEFAULT NULL,
+  `callsign`               varchar(15)      DEFAULT NULL,
+  `wildapricot_contact_id` int(10) unsigned DEFAULT NULL,
+  `is_admin`               tinyint(1)       NOT NULL DEFAULT 0,
+  `created_at`             timestamp        NOT NULL DEFAULT current_timestamp(),
+  `last_login_at`          timestamp        NULL DEFAULT NULL,
+  `disabled_at`            timestamp        NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_users_username` (`username`),
+  UNIQUE KEY `uq_users_wildapricot_contact_id` (`wildapricot_contact_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- api-v2 sign-in sessions (docs/agents/admin-auth.md). Only the SHA-256 of
+-- the cookie's token is stored. Expires at expires_at (12 h after sign-in)
+-- or 2 h after last_seen_at, whichever comes first.
+CREATE TABLE `user_session` (
+  `token_hash`   binary(32) NOT NULL,
+  `user_id`      int(11)    NOT NULL,
+  `created_at`   timestamp  NOT NULL DEFAULT current_timestamp(),
+  `last_seen_at` timestamp  NOT NULL DEFAULT current_timestamp(),
+  `expires_at`   timestamp  NOT NULL,
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_user_session_user_id` (`user_id`),
+  CONSTRAINT `fk_user_session_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;

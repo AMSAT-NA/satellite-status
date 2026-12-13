@@ -1,4 +1,4 @@
--- Rollback for 2026_12_13_utf8mb4.sql. Converting back to utf8mb3 fails
+-- Rollback for 2026_12_13_1_utf8mb4.sql. Converting back to utf8mb3 fails
 -- (or, outside strict mode, loses data) for any row holding a 4-byte
 -- character, so restore the pre-migration dump instead once such rows exist.
 

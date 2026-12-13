@@ -15,13 +15,13 @@
 --   docker compose exec -T db sh -c 'mariadb-dump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction "$MYSQL_DATABASE"' \
 --     > pre-utf8mb4.sql
 --   docker compose exec -T db sh -c 'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
---     < 2026_12_13_utf8mb4.sql
+--     < 2026_12_13_1_utf8mb4.sql
 --
 -- Impact: each CONVERT TO rewrites its table and blocks writes to it while
 -- it runs. `satellite` (the observations) is the only large one; expect
 -- seconds. Report submissions during that window wait, they don't fail.
 --
--- Rollback: 2026_12_13_utf8mb4_rollback.sql (only safe while no 4-byte
+-- Rollback: 2026_12_13_1_utf8mb4_rollback.sql (only safe while no 4-byte
 -- character has been stored).
 
 ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
