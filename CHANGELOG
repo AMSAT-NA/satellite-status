@@ -587,4 +587,4 @@ CHANGE LOG:
       13.0-13.2 rolling releases (supported for a few months each) are
       ignored, so the production database stays on 12.3 LTS (supported
       until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
-      upgrade with a backup. No app change. (PR #PRNUM)
+      upgrade with a backup. No app change. (PR #106)
