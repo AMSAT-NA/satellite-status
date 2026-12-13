@@ -18,4 +18,17 @@ RUN docker-php-ext-install mysqli \
 # frontend submit.php). Errors still go to the container logs.
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
+# Self-referencing redirects (Issue #110). TLS ends at Traefik, so Apache
+# sees plain http and, by default, builds the redirects it makes itself
+# (mod_dir adding the slash to /api/v1 or /admin, for example) as
+# http://. Taking the scheme, host and port from SITE_URL instead makes
+# them https://status.amsat.org/... in production and the right
+# localhost port in local dev. It has to go inside the default
+# <VirtualHost *:80>: a vhost takes its scheme and port from its own
+# address, not from a global ServerName. SITE_URL is required in every
+# deploy (README), and the smoke test checks the Location it produces.
+RUN sed -i 's|^<VirtualHost \*:80>$|&\n\tServerName ${SITE_URL}\n\tUseCanonicalName On|' \
+        /etc/apache2/sites-available/000-default.conf \
+    && grep -q 'ServerName ${SITE_URL}' /etc/apache2/sites-available/000-default.conf
+
 COPY . /var/www/html/
