@@ -769,6 +769,20 @@ jobs:
             [ "$STATUS" = "404" ]
           done
 
+      - name: Smoke-test Apache's own redirects use SITE_URL, never plain http (Issue #110)
+        # TLS ends at Traefik, so Apache's mod_dir used to answer /api/v1
+        # (no slash) with "Location: http://...". Both PHP images now take
+        # the scheme, host and port for those redirects from SITE_URL
+        # (ServerName + UseCanonicalName in their Dockerfiles).
+        run: |
+          check() {
+            LOC=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "$1")
+            echo "$1 -> $LOC"
+            [ "$LOC" = "301 $2" ]
+          }
+          check http://localhost:8081/api/v1 "${SITE_URL}/api/v1/"
+          check http://localhost:8080/admin "${SITE_URL}/admin/"
+
       - name: Smoke-test SITE_URL portability (a different SITE_URL isn't hardcoded away)
         env:
           SITE_URL: https://example.org

@@ -588,3 +588,10 @@ CHANGE LOG:
       ignored, so the production database stays on 12.3 LTS (supported
       until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
       upgrade with a backup. No app change. (PR #106)
+
+TBD:
+    - A link to a folder without its trailing slash, such as /api/v1 or
+      /admin, no longer redirects through plain http://. TLS ends at
+      Traefik, so Apache built those redirects as http://; both PHP images
+      now take the address from SITE_URL, and the smoke test checks it.
+      (Issue #110, PR #TBD)
