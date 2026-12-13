@@ -588,8 +588,6 @@ CHANGE LOG:
       ignored, so the production database stays on 12.3 LTS (supported
       until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
       upgrade with a backup. No app change. (PR #106)
-
-TBD:
     - v2 admin groundwork (Issue #75). Decision records: frontend-v2 is
       React + Vite + TypeScript; how api-v2 signs users in and keeps
       sessions; the database work for v2 comes in iterations
