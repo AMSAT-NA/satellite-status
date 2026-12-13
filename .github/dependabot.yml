@@ -32,6 +32,14 @@ updates:
   - package-ecosystem: docker-compose
     directories:
       - "/deploy"
+    ignore:
+      # MariaDB: LTS releases only (12.3 now; 13.3 is the next planned LTS,
+      # ~Q2 2027). 13.0-13.2 are rolling releases, each supported only until
+      # the next one. When MariaDB names the LTS after 13.3, add the rolling
+      # versions before it here. A move to a new LTS is a planned upgrade
+      # with a backup, not a Dependabot merge (#91).
+      - dependency-name: "mariadb"
+        versions: ["13.0", "13.0.x", "13.1", "13.1.x", "13.2", "13.2.x"]
     schedule:
       interval: daily
       time: "06:00"

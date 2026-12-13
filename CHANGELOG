@@ -581,3 +581,10 @@ CHANGE LOG:
       comment) instead of tags, so a moved or compromised tag can't change
       what our workflows run. Dependabot keeps the pins current. Follows
       the AMSAT-NA repository security standard. No app change. (PR #105)
+
+2026-12-13:
+    - Dependabot only offers MariaDB long-term-support releases: the
+      13.0-13.2 rolling releases (supported for a few months each) are
+      ignored, so the production database stays on 12.3 LTS (supported
+      until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
+      upgrade with a backup. No app change. (PR #PRNUM)
