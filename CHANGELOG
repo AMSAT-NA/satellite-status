@@ -594,4 +594,4 @@ TBD:
       /admin, no longer redirects through plain http://. TLS ends at
       Traefik, so Apache built those redirects as http://; both PHP images
       now take the address from SITE_URL, and the smoke test checks it.
-      (Issue #110, PR #TBD)
+      (Issue #110, PR #111)
