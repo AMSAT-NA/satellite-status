@@ -6,6 +6,12 @@
 -- state values removed. Column order, types, defaults, character sets,
 -- and storage engines mirror production exactly -- please keep them in
 -- sync if you change the live schema.
+--
+-- Since 2026-12 this file is the TARGET state: every migration in
+-- db/migrations/ applied. Production catches up when each migration is run
+-- by hand (docs/agents/db-iterations.md). All tables are
+-- utf8mb4 / utf8mb4_uca1400_ai_ci (2026_12_13_utf8mb4.sql); CI fails on
+-- the old 3-byte character set here.
 
 CREATE TABLE `satellite` (
   `name`         char(25)                                                                DEFAULT NULL,
@@ -34,7 +40,7 @@ CREATE TABLE `satellite` (
   PRIMARY KEY (`id`),
   KEY `idx_satellite_name_callsign_observation_time` (`name`, `callsign`, `observation_time`),
   KEY `idx_satellite_observation_time` (`observation_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 CREATE TABLE `satellite_name` (
   `id`                int(11)      NOT NULL AUTO_INCREMENT,
@@ -47,7 +53,7 @@ CREATE TABLE `satellite_name` (
   `norad_cat_id`      int(10) unsigned DEFAULT NULL,
   `date_changed`      timestamp    NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Issue #25: one row per gpdata-sync run (scheduled or manual), so the
 -- admin page -- and possibly a future public GET /api/v1/gpdata-sync -- can
@@ -65,7 +71,7 @@ CREATE TABLE `gpdata_sync_run` (
   `detail`         text                                      DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_gpdata_sync_run_started_at` (`started_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 CREATE TABLE `users` (
   `id`       int(11)      NOT NULL AUTO_INCREMENT,
@@ -73,4 +79,4 @@ CREATE TABLE `users` (
   `password` varchar(255) NOT NULL,
   `email`    varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
