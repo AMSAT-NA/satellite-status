@@ -16,7 +16,7 @@ table and sessions.
 
 One `users` table for everyone who can sign in (#75, "Users and
 admins"). The columns #75 lists are added to today's table in
-`db/migrations/2026_12_13_users_for_v2_admin.sql`:
+`db/migrations/2026_12_13_2_users_for_v2_admin.sql`:
 
 - `display_name`, `callsign`, `wildapricot_contact_id` (unique),
   `is_admin`, `created_at`, `last_login_at`, `disabled_at`.
@@ -59,7 +59,12 @@ admins"). The columns #75 lists are added to today's table in
 
 - Everything under `/api/v2/admin/` requires a signed-in user with
   `is_admin = 1` and `disabled_at IS NULL`: 401 without a valid session,
-  403 for a signed-in non-admin.
+  403 for a signed-in non-admin. These checks run in `onRequest` hooks,
+  before the body is validated, so a signed-out caller learns nothing
+  about what an endpoint accepts.
+- Unknown body fields are rejected (400), not silently dropped, so a typo
+  like `isAdmin` can't look like a successful change. This is set for all
+  of api-v2 (`removeAdditional: false`).
 - **`ADMIN_ENABLED=true` turns the sign-in and admin routes on.** It is
   off in production until the v2 admin release, so these endpoints can
   merge and deploy before the migrations they need have been run on

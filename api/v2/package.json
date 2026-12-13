@@ -15,10 +15,13 @@
     "db:types": "kysely-codegen --dialect mysql --out-file src/db/types.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/rate-limit": "^11.3.0",
     "@fastify/swagger": "^9.9.6",
     "@fastify/swagger-ui": "^6.1.5",
     "@fastify/type-provider-typebox": "^6.3.1",
     "ajv-formats": "^3.0.1",
+    "bcryptjs": "^3.0.3",
     "fastify": "^5.12.8",
     "kysely": "^0.29.9",
     "mysql2": "^3.26.4",

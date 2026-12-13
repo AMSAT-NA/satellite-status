@@ -16,8 +16,8 @@ before the catalog audit (#26 step 1) is finished.
 
 | # | What | Needs | Migration |
 |---|---|---|---|
-| 1 | Every table and the database default to `utf8mb4` / `utf8mb4_uca1400_ai_ci` (#26 decision 6) | nothing | `2026_12_13_utf8mb4.sql` |
-| 2 | `users` gets #75's columns, plus `user_session` for api-v2 sign-in | nothing | `2026_12_13_users_for_v2_admin.sql` |
+| 1 | Every table and the database default to `utf8mb4` / `utf8mb4_uca1400_ai_ci` (#26 decision 6) | nothing | `2026_12_13_1_utf8mb4.sql` |
+| 2 | `users` gets #75's columns, plus `user_session` for api-v2 sign-in | nothing | `2026_12_13_2_users_for_v2_admin.sql` |
 | 3 | The catalog split: `mode_category`, `spacecraft`, `mode`, `spacecraft_mode`, populated from the audit | the catalog audit and #26's open questions | later |
 | 4 | Observations point at `spacecraft_mode` (FK, new status vocabulary, comment columns), tables renamed | iteration 3 | later |
 | 5 | At the v2 admin release: `users.password` → `password_hash`, nullable, with #75's sign-in check | v1 admin retired | later |

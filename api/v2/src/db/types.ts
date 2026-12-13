@@ -47,15 +47,31 @@ export interface SatelliteName {
 }
 
 export interface Users {
+  callsign: Generated<string | null>;
+  created_at: Generated<Date>;
+  disabled_at: Generated<Date | null>;
+  display_name: Generated<string | null>;
   email: string;
   id: Generated<number>;
+  is_admin: Generated<number>;
+  last_login_at: Generated<Date | null>;
   password: string;
   username: string;
+  wildapricot_contact_id: Generated<number | null>;
+}
+
+export interface UserSession {
+  created_at: Generated<Date>;
+  expires_at: Date;
+  last_seen_at: Generated<Date>;
+  token_hash: Buffer;
+  user_id: number;
 }
 
 export interface DB {
   gpdata_sync_run: GpdataSyncRun;
   satellite: Satellite;
   satellite_name: SatelliteName;
+  user_session: UserSession;
   users: Users;
 }
