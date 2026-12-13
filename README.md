@@ -35,7 +35,7 @@ The app is configured entirely via environment variables — there is no config 
 
 | Variable | Description |
 |---|---|
-| `SITE_URL` | Public base URL of the deployed site, scheme + host, no trailing slash (e.g. `https://status.amsat.org`). Set to the **same value** for both the `frontend` and `api` containers in production — both are reached through the same host, and the API derives its own base URL (`$SITE_URL/api/v1`) from it. Local Docker dev is the one exception: see [Local Docker](#local-docker) below for why frontend and API use different `SITE_URL` values there. |
+| `SITE_URL` | Public base URL of the deployed site, scheme + host, no trailing slash (e.g. `https://status.amsat.org`). Set to the **same value** for both the `frontend` and `api` containers in production — both are reached through the same host, and the API derives its own base URL (`$SITE_URL/api/v1`) from it. Apache in both containers also builds its own redirects from it (e.g. `/api/v1` → `$SITE_URL/api/v1/`), so they keep `https` behind Traefik. Local Docker dev is the one exception: see [Local Docker](#local-docker) below for why frontend and API use different `SITE_URL` values there. |
 | `MYSQL_HOST` | Database hostname |
 | `MYSQL_USER` | Database username |
 | `MYSQL_PASSWORD` | Database password |
