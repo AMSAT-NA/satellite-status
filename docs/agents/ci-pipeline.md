@@ -132,3 +132,50 @@ handling, deploy-time versioning) lives in [CD_NOTES.md](/CD_NOTES.md) and
 bundle covers judgment calls specific to the CI *gate* (this doc) and to deploy-time versioning
 (see [deploy-versioning.md](deploy-versioning.md)); the root-level notes files are the CD system of
 record.
+
+## Update: code scanning (CodeQL) and secret scanning
+
+[.github/workflows/codeql.yml](/.github/workflows/codeql.yml) runs CodeQL (`security-extended` queries) for
+`actions` and `javascript-typescript` on every PR, on `main` and weekly. Results show on the PR and under
+Security → Code scanning. It follows the org standard in amsat-it-infra
+[`docs/agents/REPO-SECURITY.md`](https://github.com/AMSAT-NA/amsat-it-infra/blob/main/docs/agents/REPO-SECURITY.md)
+and its template; change the template there first.
+
+- **PHP isn't covered.** CodeQL has no PHP support, so api/v1 and frontend/v1 are scanned only through
+  Dependabot alerts on their Composer dependencies. `check-php-syntax` and PHPUnit remain the PHP gate.
+- **Separate from the CI gate.** CodeQL is its own workflow, not a job in `ci.yml`, so Dependabot auto-merge
+  (which waits for `ci.yml`) doesn't wait for it. It isn't a required check yet; fix a new high or critical
+  alert before merging.
+- **Advanced setup only.** Leave CodeQL default setup off in the repo settings: GitHub rejects the
+  workflow's uploads while it's on.
+- **Secret scanning and push protection** are repo settings an admin turns on (same doc).
+- **Dependabot secrets:** jobs that read secrets fail on Dependabot PRs unless the secret also exists as a
+  *Dependabot* secret. `check-gpdata-feed` needs `GPDATA_SYNC_TOKEN` there.
+
+## Update: openapi.json is regenerated on PRs
+
+`api/v1/openapi.json` is generated from `api/v1/openapi_spec.php` (`composer openapi`) and committed, and
+`composer-platform` fails if the committed copy is stale. That check failed on most PRs that touched the
+spec or the API version (#57, #64, #71, the paging branch) and on the swagger-php 7 bump (#93), because the
+file wasn't regenerated, or was regenerated with a different swagger-php or PHP version.
+
+[.github/workflows/openapi-sync.yml](/.github/workflows/openapi-sync.yml) now runs on every same-repo PR that
+changes `api/v1/`, `composer.json` or `composer.lock`. It regenerates the file in the same `php:X-cli` image as
+CI (X read from `api/v1/Dockerfile`), and if it changed, commits it to the branch as `github-actions[bot]` and
+dispatches `cd.yml` on the new commit (a `GITHUB_TOKEN` push doesn't start workflows). Decided 2026-12-12.
+
+- **The check stays.** `composer-platform` is still the gate; the first CI run on a stale commit fails, and the
+  dispatched run on the regenerated commit passes.
+- **Pull before pushing again** after the bot commits, or the push is rejected.
+- **Still regenerate locally when you can** (`composer openapi`), and review the generated diff: the
+  committed file is what API consumers read.
+- **Dependabot PRs:** a swagger-php update that changes the output gets the regenerated commit, but
+  `dependabot-automerge.yml` waits for the PR's original CI run, which failed, so it leaves the PR for a person.
+  That's intended: a change to the published document deserves a look. Dependabot also stops rebasing a branch
+  someone else has pushed to; comment `@dependabot recreate` if it needs a fresh one.
+- **"Action required" runs on the bot's commit are expected.** GitHub records the `pull_request` runs for a
+  commit pushed by `github-actions[bot]` as waiting for approval instead of running them. Don't approve them:
+  the dispatched `cd.yml` run on the same commit supplies the checks. CodeQL doesn't re-run on that commit,
+  which only changes generated JSON.
+- **Forks** can't be pushed with `GITHUB_TOKEN`; contributors from forks still regenerate by hand.
+

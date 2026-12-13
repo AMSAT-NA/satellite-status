@@ -42,11 +42,11 @@ jobs:
       db: ${{ steps.decide.outputs.db }}
       smoke: ${{ steps.decide.outputs.smoke }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -99,7 +99,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Create package
         run: |
@@ -115,7 +115,7 @@ jobs:
             "${REPO}"
 
       - name: Upload package
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-${{ github.sha }}
           path: /tmp/*_package.tgz
@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     container: php:${{ needs.check-php-version.outputs.php }}-alpine
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check PHP syntax
         run: find . -path './vendor' -prune -o -path './node_modules' -prune -o -name '*.php' -print -exec php -l {} \;
 
@@ -143,7 +143,7 @@ jobs:
     outputs:
       php: ${{ steps.read.outputs.php }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Read the PHP version from the deploy Dockerfiles
         id: read
         run: |
@@ -194,7 +194,7 @@ jobs:
           # specifically). Safe here since this is a throwaway CI
           # container, not a shared/multi-tenant machine.
           git config --global --add safe.directory '*'
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Check for unpinned raw DB connections added in this change
@@ -215,7 +215,7 @@ jobs:
     env:
       GPDATA_FEED_URL: ${{ vars.GPDATA_FEED_URL }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: GPDATA_FEED_URL is set and serves a valid GP feed
         run: php tools/check-gpdata-feed.php
 
@@ -243,7 +243,7 @@ jobs:
     runs-on: ubuntu-latest
     container: php:${{ needs.check-php-version.outputs.php }}-cli
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install dependencies
         run: |
           apt-get update -yqq
@@ -263,13 +263,16 @@ jobs:
         # different key order.
         # Compares file contents directly (not git diff): inside the CI
         # container git can report a stat-only change as a difference.
+        # On same-repo PRs, openapi-sync.yml regenerates and commits the file
+        # and re-runs CD, so a failure here is usually fixed by itself within
+        # a few minutes (pull before pushing again).
         run: |
           cp api/v1/openapi.json /tmp/openapi.committed.json
           php composer.phar run openapi
           if ! cmp -s /tmp/openapi.committed.json api/v1/openapi.json; then
             diff -u /tmp/openapi.committed.json api/v1/openapi.json | tee /tmp/openapi.diff
             # Surface the diff in the run summary as an annotation too.
-            echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json. Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+            echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json (on same-repo PRs the Sync openapi.json workflow does this for you). Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
             exit 1
           fi
 
@@ -302,7 +305,7 @@ jobs:
       # dev server starts (it needs the container's absolute workspace path).
       GPDATA_SYNC_TOKEN: test-sync-token
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install system dependencies
         run: |
@@ -368,7 +371,7 @@ jobs:
 
       - name: Upload PHP server log
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phpunit-php-server-log
           path: /tmp/php-server.log
@@ -406,7 +409,7 @@ jobs:
       run:
         working-directory: api/v2
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install system dependencies
         working-directory: .
@@ -486,7 +489,7 @@ jobs:
       TEST_DB_PASS: satstatus
       TEST_DB_NAME: satstatus
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install system dependencies
         run: |
@@ -532,7 +535,7 @@ jobs:
 
       - name: Upload test artifacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-results
           path: |
@@ -554,7 +557,7 @@ jobs:
     # dump will have when it's loaded onto azure193 at cutover.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Start MariaDB (production version, no server time zone flag -- as azure193 runs before this PR deploys)
         run: |
@@ -639,7 +642,7 @@ jobs:
       GPDATA_SYNC_TOKEN: smoke-test-token
       GPDATA_FEED_URL: /etc/hostname
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Create traefik-public network
         run: docker network create traefik-public

@@ -132,6 +132,7 @@ Projects known to use the API. Building something on it? Open an issue or PR, or
 |---|---|---|
 | Ionaut | [App Store](https://apps.apple.com/app/id6791164341) | Reiner Klohn, A65RW |
 | QSL Shack | [qslshack.com](https://qslshack.com) | Jon, KN4DZD |
+| Ham Satting | [unixeer.com](https://unixeer.com) | Unixeer |
 
 Available API surfaces:
 - `GET /api/v1/catalog.php` lists satellites with links and optional report statistics.

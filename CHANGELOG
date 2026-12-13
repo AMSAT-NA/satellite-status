@@ -561,8 +561,34 @@ CHANGE LOG:
       converted inside an HTML block). A plain Markdown example is kept
       for announcements without the box. No code change. (PR #86)
 
-2026-12-10:
-    - README: added a "Known API consumers" list (Ionaut, QSL Shack).
-      User-Agent strings are deliberately not published there, so the
-      list can't be used to impersonate an approved client. Docs only.
-      (PR #100)
+2026-12-12:
+    - Code scanning: CodeQL checks the JavaScript/TypeScript (api-v2,
+      frontend scripts, Playwright tests) and the GitHub Actions
+      workflows on every PR, on main and weekly; results appear on the
+      PR and under Security > Code scanning. PHP isn't covered (CodeQL
+      doesn't support it); Composer dependencies stay covered by
+      Dependabot alerts. Follows the AMSAT-NA repository security
+      standard in amsat-it-infra. No app change. (PR #102)
+    - openapi.json is regenerated automatically: on every PR that changes
+      api/v1, composer.json or composer.lock, a workflow regenerates
+      api/v1/openapi.json with swagger-php in the same PHP image as CI,
+      commits it to the branch if it changed, and re-runs the checks. The
+      stale-openapi.json check stays, but no longer needs a manual fix on
+      every API change. No API change. (PR #102)
+
+2026-12-13:
+    - GitHub Actions are pinned to commit SHAs (with the release as a
+      comment) instead of tags, so a moved or compromised tag can't change
+      what our workflows run. Dependabot keeps the pins current. Follows
+      the AMSAT-NA repository security standard. No app change. (PR #105)
+
+2026-12-13:
+    - Dependabot only offers MariaDB long-term-support releases: the
+      13.0-13.2 rolling releases (supported for a few months each) are
+      ignored, so the production database stays on 12.3 LTS (supported
+      until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
+      upgrade with a backup. No app change. (PR #106)
+    - README: added a "Known API consumers" list (Ionaut, QSL Shack,
+      Ham Satting). User-Agent strings are deliberately not published
+      there, so the list can't be used to impersonate an approved client.
+      Docs only. (PR #100)
