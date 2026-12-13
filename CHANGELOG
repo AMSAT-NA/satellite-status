@@ -593,3 +593,7 @@ CHANGE LOG:
       Traefik, so Apache built those redirects as http://; both PHP images
       now take the address from SITE_URL, and the smoke test checks it.
       (Issue #110, PR #111)
+    - README: added a "Known API consumers" list (Ionaut, QSL Shack,
+      Ham Satting). User-Agent strings are deliberately not published
+      there, so the list can't be used to impersonate an approved client.
+      Docs only. (PR #100)
