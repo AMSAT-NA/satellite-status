@@ -597,3 +597,8 @@ CHANGE LOG:
       Ham Satting). User-Agent strings are deliberately not published
       there, so the list can't be used to impersonate an approved client.
       Docs only. (PR #100)
+
+2026-12-18:
+    - README: added Look4Sat, OscarWatch, SkyRoof and ArkSignal to the
+      "Known API consumers" list, from clients seen in Cloudflare traffic.
+      Docs only. (PR #112)
