@@ -466,6 +466,8 @@ jobs:
   frontend-v2:
     needs: changes
     if: needs.changes.outputs.frontend-v2 == 'true'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     container: node:26-bookworm-slim
     defaults:
