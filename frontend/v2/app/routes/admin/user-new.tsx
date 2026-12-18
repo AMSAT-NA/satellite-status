@@ -20,7 +20,6 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     body: {
       username: String(form.get('username') ?? '').trim(),
       email: String(form.get('email') ?? '').trim(),
-      password: String(form.get('password') ?? ''),
       display_name: optional(form.get('display_name')),
       callsign: optional(form.get('callsign')),
       is_admin: form.get('is_admin') === 'on',
@@ -30,7 +29,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   if (data === undefined) {
     return { error: errorMessage(error) };
   }
-  return redirect(`/admin/users/${data.data.id}`);
+  return redirect(`/admin/users/${data.data.id}?added=1`);
 }
 
 export default function NewUser({ actionData }: Route.ComponentProps) {
@@ -41,7 +40,10 @@ export default function NewUser({ actionData }: Route.ComponentProps) {
         <Link to="/admin/users">← Users</Link>
       </p>
       <h1>Add user</h1>
-      <p className="muted">For someone who signs in with a username and password. They aren't an admin unless you tick the box.</p>
+      <p className="muted">
+        They sign in with a passkey. Next you'll make a one-time link for them to set one up. They aren't an admin
+        unless you tick the box.
+      </p>
       <Form method="post" className="stack narrow">
         <label>
           Username
@@ -58,10 +60,6 @@ export default function NewUser({ actionData }: Route.ComponentProps) {
         <label>
           Callsign <span className="muted">(optional)</span>
           <input name="callsign" maxLength={20} />
-        </label>
-        <label>
-          Password <span className="muted">(at least 12 characters)</span>
-          <input name="password" type="password" required minLength={12} autoComplete="new-password" />
         </label>
         <label className="checkbox">
           <input name="is_admin" type="checkbox" /> Admin

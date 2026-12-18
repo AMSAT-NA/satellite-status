@@ -74,7 +74,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/auth/sign-in": {
+    "/api/v2/auth/passkey/options": {
         parameters: {
             query?: never;
             header?: never;
@@ -84,8 +84,86 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Sign in
-         * @description Checks a username and password and starts a session, returned as the amsat_session cookie. Rate-limited to 10 attempts a minute per client.
+         * Start a passkey sign-in
+         * @description Returns WebAuthn options (PublicKeyCredentialRequestOptionsJSON) for navigator.credentials.get. Their challenge works once, within a few minutes.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @description WebAuthn JSON, passed through as is. */
+                                options: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/auth/passkey/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with a passkey
+         * @description Checks the browser's answer to the options from /passkey/options and starts a session, returned as the amsat_session cookie. Rate-limited to 10 requests a minute per client.
          */
         post: {
             parameters: {
@@ -97,8 +175,19 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        username: string;
-                        password: string;
+                        /** @description The browser's answer (PublicKeyCredential, as JSON), passed through as is. */
+                        credential: {
+                            id: string;
+                            rawId: string;
+                            /** @enum {string} */
+                            type: "public-key";
+                            /** @description WebAuthn JSON, passed through as is. */
+                            response: {
+                                [key: string]: unknown;
+                            };
+                        } & {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
@@ -126,6 +215,22 @@ export interface paths {
                     };
                 };
                 /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -143,6 +248,281 @@ export interface paths {
                 };
                 /** @description Default Response */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/auth/enrollment/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open an enrollment link
+         * @description For the token in a one-time link an admin made: who it is for, and WebAuthn options (PublicKeyCredentialCreationOptionsJSON) for navigator.credentials.create.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description The token after # in the link. */
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                user: {
+                                    username: string;
+                                    display_name: string | null;
+                                };
+                                /** @description WebAuthn JSON, passed through as is. */
+                                options: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/auth/enrollment/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register a passkey from an enrollment link
+         * @description Checks the browser's new passkey, registers it, uses up the link, and signs the user in (amsat_session cookie).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description The token after # in the link. */
+                        token: string;
+                        /** @description What to call this passkey, e.g. "MacBook". */
+                        name: string;
+                        /** @description The browser's answer (PublicKeyCredential, as JSON), passed through as is. */
+                        credential: {
+                            id: string;
+                            rawId: string;
+                            /** @enum {string} */
+                            type: "public-key";
+                            /** @description WebAuthn JSON, passed through as is. */
+                            response: {
+                                [key: string]: unknown;
+                            };
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: number;
+                                username: string;
+                                email: string;
+                                display_name: string | null;
+                                callsign: string | null;
+                                is_admin: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                last_login_at: string | null;
+                                disabled_at: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -377,8 +757,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Add a local user
-         * @description Adds a user who signs in with a username and password. Not an admin unless is_admin is true.
+         * Add a user
+         * @description Adds a user, not an admin unless is_admin is true. They sign in with a passkey, which they register through an enrollment link (POST /admin/users/{id}/enrollment).
          */
         post: {
             parameters: {
@@ -393,8 +773,6 @@ export interface paths {
                         username: string;
                         /** Format: email */
                         email: string;
-                        /** @description At least 12 characters, at most 72 bytes. */
-                        password: string;
                         display_name?: string | null;
                         callsign?: string | null;
                         /** @default false */
@@ -643,7 +1021,7 @@ export interface paths {
         };
         trace?: never;
     };
-    "/api/v2/admin/users/{id}/password": {
+    "/api/v2/admin/users/{id}/enrollment": {
         parameters: {
             query?: never;
             header?: never;
@@ -651,11 +1029,12 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        put?: never;
         /**
-         * Set a user's password
-         * @description Sets a new password and ends the user's other sessions. An admin's own current session stays signed in.
+         * Make a passkey enrollment link
+         * @description Makes a one-time link, valid for 24 hours, with which the user registers a passkey: their first one, or one for another device. Replaces any unused link for the user. Send it to them privately; whoever opens it can add a passkey to this account.
          */
-        put: {
+        post: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -664,24 +1043,26 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description At least 12 characters, at most 72 bytes. */
-                        password: string;
-                    };
-                };
-            };
+            requestBody?: never;
             responses: {
                 /** @description Default Response */
-                204: {
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @description The one-time link to send the user. Shown once; only a hash is kept. */
+                                url: string;
+                                /** Format: date-time */
+                                expires_at: string;
+                            };
+                        };
+                    };
                 };
                 /** @description Default Response */
-                400: {
+                401: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -693,6 +1074,100 @@ export interface paths {
                                 /** @description Human-readable explanation. */
                                 message: string;
                             };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/admin/users/{id}/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a user's passkeys */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: number;
+                                name: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                last_used_at: string | null;
+                                /** @description Synced to a cloud account (e.g. iCloud Keychain, Google Password Manager). */
+                                backed_up: boolean;
+                            }[];
                         };
                     };
                 };
@@ -746,8 +1221,113 @@ export interface paths {
                 };
             };
         };
+        put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/admin/users/{id}/passkeys/{passkeyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a passkey
+         * @description Removes a passkey (a lost or replaced device) and ends the user's sessions; an admin's own current session stays signed in. Nobody can remove their own last passkey.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    passkeyId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;

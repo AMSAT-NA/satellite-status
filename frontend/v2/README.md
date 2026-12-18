@@ -13,33 +13,41 @@ that retires `frontend/v1/admin/`.
 ## Run locally
 
 ```sh
-docker compose up -d db api-v2      # from the repo root: MariaDB + api-v2 on :8082
+# From the repo root: MariaDB + api-v2 on :8082. SITE_URL is the origin the
+# browser sees, the dev server's, because passkeys are bound to it.
+SITE_URL=http://localhost:5173 docker compose up -d db api-v2
 cd frontend/v2
 npm ci
 npm run dev                         # http://localhost:5173/admin
 ```
 
 The dev server forwards `/api` to api-v2 (`API_PROXY_TARGET`, default
-`http://localhost:8082`) and presents api-v2's own origin, so the session
-cookie and api-v2's Origin check work as they do behind Traefik.
+`http://localhost:8082`), so the browser sees one origin, as it does
+behind Traefik in production. Passkeys work on `localhost` over plain
+http; anywhere else browsers require https.
 
-To sign in you need an admin in the local database. Every account that
-existed before the users migration is an admin; for a fresh database, add
-one with a bcrypt hash (this one is the password `password`, which api-v2
-accepts for existing accounts but won't let you set):
+Sign-in is passkeys only. To get your first one, add an admin to the
+local database and print an enrollment link for them with the
+break-glass command (the same one used on the server):
 
 ```sh
 docker compose exec -T db mariadb -usatellite -psatellite satellite_status -e \
-  "INSERT INTO users (username, password, email, is_admin) VALUES ('admin', '\$2y\$10\$HAEfSuuDdryK.SjjOmBiv.iJzhtDQUtvJmjYqCeRQz05RW5h0mG9e', 'admin@example.com', 1)"
+  "INSERT INTO users (username, password, email, is_admin) VALUES ('admin', '!', 'admin@example.com', 1)"
+docker compose exec api-v2 node dist/cli/enrollment-link.js admin
 ```
+
+Open the link, create a passkey (your device's own, a phone, a security
+key, or Chrome DevTools' WebAuthn panel's virtual authenticator), and
+you're signed in.
 
 ## Pages
 
 | Path | What |
 |---|---|
-| `/admin/sign-in` | Sign in (returns to the page that asked) |
+| `/admin/sign-in` | Sign in with a passkey (returns to the page that asked) |
+| `/admin/enroll#<token>` | Set up a passkey from a one-time link |
 | `/admin` | Dashboard (placeholder until the catalog pages) |
-| `/admin/users` | Users: list; add (`/admin/users/new`); edit details, admin, disabled and password (`/admin/users/:id`) |
+| `/admin/users` | Users: list; add (`/admin/users/new`); edit details, admin and disabled; passkeys and sign-in links (`/admin/users/:id`) |
 
 Admin pages load their data in the browser (`clientLoader` /
 `clientAction`); the server only renders a loading placeholder for them.

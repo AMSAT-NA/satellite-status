@@ -6,9 +6,11 @@ import { defineConfig } from 'vite';
  * /api to api-v2 (by default the docker compose one on :8082). In
  * production Traefik puts both on one origin, so there is no proxy.
  *
- * api-v2 accepts state-changing requests only with an Origin header equal
- * to its SITE_URL (docs/agents/admin-auth.md), so the proxy presents the
- * API's own origin, as Traefik's single origin does in production.
+ * The browser sees one origin, http://localhost:5173, as it sees
+ * https://status.amsat.org in production. api-v2's SITE_URL must be that
+ * origin: passkeys are bound to it, and state-changing requests must carry
+ * it as their Origin (docs/agents/admin-auth.md). So start api-v2 with
+ * SITE_URL=http://localhost:5173 (see README.md).
  */
 const apiTarget = process.env['API_PROXY_TARGET'] ?? 'http://localhost:8082';
 
@@ -18,16 +20,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   server: {
     proxy: {
-      '/api': {
-        target: apiTarget,
-        configure: (proxy) => {
-          proxy.on('proxyReq', (proxyReq) => {
-            if (proxyReq.getHeader('origin') !== undefined) {
-              proxyReq.setHeader('origin', new URL(apiTarget).origin);
-            }
-          });
-        },
-      },
+      '/api': { target: apiTarget },
     },
   },
 });

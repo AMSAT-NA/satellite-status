@@ -106,3 +106,50 @@ CREATE TABLE `user_session` (
   KEY `idx_user_session_user_id` (`user_id`),
   CONSTRAINT `fk_user_session_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Passkeys, enrollment links and WebAuthn challenges for api-v2 sign-in
+-- (db/migrations/2026_12_18_passkeys.sql, docs/agents/admin-auth.md).
+CREATE TABLE `user_passkey` (
+  `id`            int(11)          NOT NULL AUTO_INCREMENT,
+  `user_id`       int(11)          NOT NULL,
+  -- WebAuthn credential ids are at most 1023 bytes.
+  `credential_id` varbinary(1023)  NOT NULL,
+  `public_key`    blob             NOT NULL,
+  `sign_count`    int(10) unsigned NOT NULL DEFAULT 0,
+  -- Comma-separated hints from the browser (internal, hybrid, usb, ...).
+  `transports`    varchar(255)     DEFAULT NULL,
+  -- What the user called it, e.g. "MacBook" or "YubiKey".
+  `name`          varchar(100)     NOT NULL,
+  `backed_up`     tinyint(1)       NOT NULL DEFAULT 0,
+  `created_at`    timestamp        NOT NULL DEFAULT current_timestamp(),
+  `last_used_at`  timestamp        NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_user_passkey_credential_id` (`credential_id`),
+  KEY `idx_user_passkey_user_id` (`user_id`),
+  CONSTRAINT `fk_user_passkey_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+CREATE TABLE `user_enrollment` (
+  `token_hash` binary(32) NOT NULL,
+  `user_id`    int(11)    NOT NULL,
+  -- The admin who made the link; NULL when made on the server (break-glass).
+  `created_by` int(11)    DEFAULT NULL,
+  `created_at` timestamp  NOT NULL DEFAULT current_timestamp(),
+  `expires_at` timestamp  NOT NULL,
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_user_enrollment_user_id` (`user_id`),
+  KEY `idx_user_enrollment_created_by` (`created_by`),
+  CONSTRAINT `fk_user_enrollment_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_user_enrollment_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+CREATE TABLE `webauthn_challenge` (
+  `challenge`  binary(32)                    NOT NULL,
+  `purpose`    enum('sign_in','enrollment')  NOT NULL,
+  -- Enrollment challenges belong to the user being enrolled.
+  `user_id`    int(11)                       DEFAULT NULL,
+  `expires_at` timestamp                     NOT NULL,
+  PRIMARY KEY (`challenge`),
+  KEY `idx_webauthn_challenge_user_id` (`user_id`),
+  CONSTRAINT `fk_webauthn_challenge_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;

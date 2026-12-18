@@ -624,13 +624,21 @@ CHANGE LOG:
       release. No v1 API change. (Issue #75, PR #109)
     - README: added Rinko, a QQ/Telegram bot, to the "Known API consumers"
       list. Docs only. (PR #113)
+
+TBD:
+    - Passkey sign-in for the v2 admin: api-v2 signs people in with
+      passkeys only, with no passwords and no email sign-in. Admins make
+      one-time sign-in links (24 hours) for new users and new devices;
+      a command on the server prints one when nobody can sign in.
+      Database iteration 2b adds the user_passkey, user_enrollment and
+      webauthn_challenge tables, run by hand on azure193 before this
+      merged. v1's admin login is unchanged. (Issue #75, PR #114)
     - frontend-v2 starts: the React Router app in frontend/v2 with the
-      admin sign-in page and the Users pages (list, add, edit details,
-      grant or remove admin, disable, set a password), on api-v2. Its API
-      types are generated from api-v2's OpenAPI document, now committed as
+      admin's passkey sign-in, the sign-in link page and the Users pages
+      (list, add, edit details, grant or remove admin, disable, sign-in
+      links, remove passkeys), on api-v2. Its API types are generated
+      from api-v2's OpenAPI document, now committed as
       api/v2/openapi.json. CI builds and tests it; it isn't deployed yet.
       (Issue #75, PR #114)
     - api-v2's sign-in and admin endpoints are always on: the
-      ADMIN_ENABLED flag is removed. Merged after the users migration ran
-      in production. A too-short password now gets a plain-language error.
-      (PR #114)
+      ADMIN_ENABLED flag is removed. (PR #114)

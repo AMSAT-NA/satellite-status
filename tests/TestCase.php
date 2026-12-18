@@ -117,7 +117,7 @@ abstract class TestCase extends PHPUnitTestCase
         // references, even an empty one, so foreign key checks are off for
         // the duration.
         $this->db->query('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (['satellite', 'satellite_name', 'user_session', 'users', 'gpdata_sync_run'] as $table) {
+        foreach (['satellite', 'satellite_name', 'user_session', 'user_passkey', 'user_enrollment', 'webauthn_challenge', 'users', 'gpdata_sync_run'] as $table) {
             if (!$this->db->query("TRUNCATE TABLE `{$table}`")) {
                 throw new \RuntimeException("TRUNCATE {$table} failed: {$this->db->error}");
             }

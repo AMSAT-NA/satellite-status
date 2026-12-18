@@ -88,8 +88,7 @@ export async function deleteSession(db: Database, token: string): Promise<void> 
 
 /**
  * Ends every session of a user, except optionally the one making the
- * request: used when a user is disabled, loses admin, or gets a new
- * password.
+ * request: used when a passkey is removed (a lost device).
  */
 export async function deleteUserSessions(db: Database, userId: number, keepToken?: string): Promise<void> {
   let query = db.deleteFrom('user_session').where('user_id', '=', userId);

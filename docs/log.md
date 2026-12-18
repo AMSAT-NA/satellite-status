@@ -1,8 +1,12 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-18 (frontend-v2 scaffold)
-* **Update**: [agents/admin-auth](/agents/admin-auth.md): the `ADMIN_ENABLED` flag is removed; sign-in and
-  admin routes are always on (the removing PR merges after the users migration ran).
+* **Update**: [agents/admin-auth](/agents/admin-auth.md): sign-in is passkeys only (Matt, 2026-12-18): no
+  passwords, no email sign-in. One-time enrollment links, several passkeys per person, a break-glass command
+  on the server. The `ADMIN_ENABLED` flag is removed; sign-in and admin routes are always on (the PR merges
+  after the users and passkeys migrations ran).
+* **Update**: [agents/db-iterations](/agents/db-iterations.md): iteration 2b (passkey tables); iteration 5
+  drops `users.password` instead of renaming it.
 * **Update**: [agents/db-iterations](/agents/db-iterations.md): code that needs a migration merges after it
   has run in production, instead of hiding behind a flag.
 * **Update**: [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): security headers, how the API types

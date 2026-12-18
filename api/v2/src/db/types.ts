@@ -60,6 +60,27 @@ export interface Users {
   wildapricot_contact_id: Generated<number | null>;
 }
 
+export interface UserEnrollment {
+  created_at: Generated<Date>;
+  created_by: Generated<number | null>;
+  expires_at: Date;
+  token_hash: Buffer;
+  user_id: number;
+}
+
+export interface UserPasskey {
+  backed_up: Generated<number>;
+  created_at: Generated<Date>;
+  credential_id: Buffer;
+  id: Generated<number>;
+  last_used_at: Generated<Date | null>;
+  name: string;
+  public_key: Buffer;
+  sign_count: Generated<number>;
+  transports: Generated<string | null>;
+  user_id: number;
+}
+
 export interface UserSession {
   created_at: Generated<Date>;
   expires_at: Date;
@@ -68,10 +89,20 @@ export interface UserSession {
   user_id: number;
 }
 
+export interface WebauthnChallenge {
+  challenge: Buffer;
+  expires_at: Date;
+  purpose: 'enrollment' | 'sign_in';
+  user_id: Generated<number | null>;
+}
+
 export interface DB {
   gpdata_sync_run: GpdataSyncRun;
   satellite: Satellite;
   satellite_name: SatelliteName;
+  user_enrollment: UserEnrollment;
+  user_passkey: UserPasskey;
   user_session: UserSession;
   users: Users;
+  webauthn_challenge: WebauthnChallenge;
 }

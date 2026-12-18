@@ -17,5 +17,5 @@ export const adminRoutes: FastifyPluginAsyncTypebox<AdminRoutesOptions> = async 
   app.addHook('onRequest', loadSessionUser);
   app.addHook('onRequest', requireAdmin);
 
-  await app.register(adminUserRoutes);
+  await app.register(adminUserRoutes, { siteUrl: options.siteUrl });
 };

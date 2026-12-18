@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { safeNext } from '~/api/auth';
 import { errorMessage } from '~/api/client';
+import { guessDeviceName, passkeyErrorMessage } from '~/api/passkeys';
 import { optional } from '~/routes/admin/user-new';
 
 describe('safeNext (where sign-in returns to)', () => {
@@ -38,5 +39,30 @@ describe('optional (blank form fields are null)', () => {
     [null, null],
   ])('%j -> %j', (value, expected) => {
     expect(optional(value)).toBe(expected);
+  });
+});
+
+describe('guessDeviceName (default passkey name)', () => {
+  it.each([
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'iPhone'],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'Mac'],
+    ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Windows PC'],
+    ['Mozilla/5.0 (Linux; Android 15; Pixel 9)', 'Android phone'],
+    ['curl/8', 'Passkey'],
+  ])('%s -> %s', (userAgent, expected) => {
+    expect(guessDeviceName(userAgent)).toBe(expected);
+  });
+});
+
+describe('passkeyErrorMessage', () => {
+  const named = (name: string) => Object.assign(new Error('x'), { name });
+  it('treats a closed prompt as a retry, not a failure', () => {
+    expect(passkeyErrorMessage(named('NotAllowedError'))).toMatch(/closed or timed out/);
+  });
+  it('explains a device that already has a passkey', () => {
+    expect(passkeyErrorMessage(named('InvalidStateError'))).toMatch(/already has a passkey/);
+  });
+  it('falls back to a generic message', () => {
+    expect(passkeyErrorMessage(new Error('boom'))).toBe('The passkey didn’t work. Try again.');
   });
 });

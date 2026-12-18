@@ -1,9 +1,9 @@
 ---
 type: Decision Record
 title: api-v2 Sign-in, Sessions and Admin Access
-description: How api-v2 signs users in (ported bcrypt logins), keeps sessions (opaque token, hashed in MariaDB), guards admin endpoints, protects against CSRF and password guessing, and how the users table changes.
+description: How api-v2 signs users in (passkeys only, with one-time enrollment links and a break-glass command), keeps sessions (opaque token, hashed in MariaDB), guards admin endpoints, protects against CSRF and guessing, and how the users table changes.
 tags: [api-v2, auth, security, admin, agents]
-timestamp: 2026-12-13T00:00:00Z
+timestamp: 2026-12-18T00:00:00Z
 ---
 
 # api-v2 Sign-in, Sessions and Admin Access
@@ -23,22 +23,60 @@ admins"). The columns #75 lists are added to today's table in
 - `username` becomes unique.
 - **Existing rows get `is_admin = 1`**: every current account is an admin.
   New rows default to `0`.
-- **`password` keeps its name for now.** frontend-v1's `admin/login.php`
-  reads it, and v1 admin stays live until the v2 admin replaces it. It's
-  renamed to `password_hash`, and made nullable with #75's
-  `CHECK (password_hash IS NOT NULL OR wildapricot_contact_id IS NOT NULL)`,
-  in the release that retires the v1 admin pages.
+- **`password` is v1's only.** frontend-v1's `admin/login.php` reads it,
+  and v1 admin stays live until the v2 admin replaces it. api-v2 never
+  reads it. Users api-v2 adds get `!`, which is never a valid hash, so
+  they can't sign in to v1. The column is dropped in the release that
+  retires the v1 admin pages (DB iteration 5).
 
-## Passwords
+## Passkeys only (Matt, 2026-12-18)
 
-- bcrypt, through `bcryptjs` (pure JavaScript, so the slim Node image
-  needs no build tools). It verifies the `$2y$` hashes PHP's
-  `password_hash` wrote, so existing admins keep their passwords (#75).
-- New hashes are written with the `$2y$` prefix and cost 12, so PHP's
-  `password_verify` (v1's login) accepts them too while both admins run.
-  The hash bytes are the same as `$2b$`; only the label differs.
-- Minimum length 12 for passwords set through api-v2. No other
-  composition rules.
+api-v2 has no passwords and no email sign-in. People sign in with a
+passkey (WebAuthn): a key pair their phone, computer or security key
+keeps and unlocks with a fingerprint, face or PIN. Why:
+
+- Can't be phished: the browser only uses a passkey on the site it was
+  made for (`SITE_URL`'s host).
+- Nothing worth stealing on the server: `user_passkey` holds public keys.
+  No hashes to crack, no password reuse, no credential stuffing.
+- Magic links were ruled out as a way to sign in: they make an inbox as
+  good as a password, and need outbound email we don't run.
+
+How it works (`api/v2/src/auth/passkeys.ts`, on `@simplewebauthn/server`):
+
+- **Sign-in** is usernameless: `POST /auth/passkey/options` returns a
+  challenge, the browser offers this site's passkeys, and
+  `POST /auth/passkey/sign-in` checks the signed answer. User
+  verification is required. Failures all say the same thing, whether the
+  passkey is unknown, its user is disabled, or the signature is bad.
+- **Challenges** (`webauthn_challenge`) are random, single-use, expire
+  after 5 minutes, and are tied to their purpose (and, for enrollment, to
+  the user), so an answer can't be replayed or reused elsewhere.
+- **Getting a passkey: enrollment links.** An admin makes a one-time link
+  on the user's page (`POST /admin/users/{id}/enrollment`). It's valid for
+  24 hours, works once, and a new link cancels the old one. Only its
+  SHA-256 is stored (`user_enrollment`). The token is after the `#`
+  (`/admin/enroll#<token>`), so it never reaches a server log or a
+  Referer header. Opening it lets the person register a passkey and signs
+  them in. The same link adds a passkey for another device; each person
+  can have several.
+- **Lost device:** an admin removes that passkey on the user's page, which
+  also ends the user's sessions, and sends a new link. Nobody can remove
+  their own last passkey.
+- **Break-glass:** for the very first passkeys after deploy, or if every
+  admin has lost theirs, print a link on the server (anyone who can run
+  this already controls the server and database):
+
+  ```sh
+  # azure193, /opt/services/satellite-status
+  docker compose exec api-v2 node dist/cli/enrollment-link.js <username>
+  ```
+
+- **Relying party:** the passkey's site is `SITE_URL`'s host name and the
+  origin must be `SITE_URL` exactly. Locally that's the dev server's
+  `http://localhost:5173` (`frontend/v2/README.md`). Passkeys made for one
+  host don't work on another, so production passkeys belong to
+  `status.amsat.org`.
 
 ## Sessions
 
@@ -51,9 +89,9 @@ admins"). The columns #75 lists are added to today's table in
   `Path=/`. Over plain http (local development only) `Secure` is left off,
   following `SITE_URL`'s scheme.
 - Sessions expire 12 hours after sign-in, or 2 hours after last use,
-  whichever comes first. Sign-out deletes the row. Disabling a user or
-  removing their admin rights deletes their sessions too, so it takes
-  effect at once.
+  whichever comes first. Sign-out deletes the row. Disabling a user,
+  removing their admin rights, or removing one of their passkeys deletes
+  their sessions too, so it takes effect at once.
 
 ## Admin endpoints and the feature flag
 
@@ -69,31 +107,37 @@ admins"). The columns #75 lists are added to today's table in
   were behind an `ADMIN_ENABLED` flag while the users migration was
   pending; it was removed (Matt, 2026-12-18) so no switch is left lying
   around. The PR that removed it merged only after
-  `2026_12_13_2_users_for_v2_admin.sql` had run in production.
+  `2026_12_13_2_users_for_v2_admin.sql` and `2026_12_18_passkeys.sql` had
+  run in production.
 
-## CSRF and password guessing
+## CSRF and guessing
 
 - **CSRF:** `SameSite=Strict` keeps the cookie off cross-site requests. As
   a second layer, every state-changing request (`POST`, `PATCH`, `PUT`,
   `DELETE`) must carry an `Origin` header equal to `SITE_URL`; requests
   without one, or from another origin, get 403. Browsers always send
   `Origin` on these requests.
-- **Sign-in is rate-limited** per client address (10 attempts a minute) and
-  failures are logged. Sign-in failures always say "username or password
-  is incorrect", whether or not the user exists, and a disabled user gets
-  the same answer.
+- **Sign-in and enrollment are rate-limited** per client address (10
+  requests a minute on each of the four passkey and enrollment routes)
+  and failures are logged. There's no password to guess; the limit keeps
+  link tokens (32 random bytes) and the challenge table from being
+  hammered.
 - Client addresses come from `X-Forwarded-For`, which Traefik sets. The
   container is only reachable through Traefik, so the header can be
   trusted (`trustProxy`).
 
 ## Safeguards (#75)
 
-An admin can't remove their own admin rights or disable themselves, and
-the last enabled admin can't be demoted or disabled. The API enforces
-this, not only the UI, so the admin can't be locked out.
+An admin can't remove their own admin rights, disable themselves, or
+remove their own last passkey, and the last enabled admin can't be
+demoted or disabled. The API enforces this, not only the UI, so the admin
+can't be locked out. If it happens anyway, the break-glass command above
+gets someone back in.
 
 ## Not decided here
 
 - WildApricot sign-in (#44): adds a second way in, the same session.
-- Password reset by email: none for now. An admin sets a new password on
-  the Users page.
+  Whether admins may use it, or must keep using passkeys, is open.
+- Sending enrollment links by email: for now the admin copies the link
+  and sends it themselves. Email delivery can come later; it would only
+  deliver links, never sign anyone in.

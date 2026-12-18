@@ -36,3 +36,8 @@ export function createDatabase(db: Config['db'], options: { connectTimeoutMs?: n
     }),
   });
 }
+
+/** MariaDB's error for a duplicate key (ER_DUP_ENTRY). */
+export function isDuplicateKey(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && (error as { errno?: number }).errno === 1062;
+}

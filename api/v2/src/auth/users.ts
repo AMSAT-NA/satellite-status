@@ -4,6 +4,14 @@ import { Type, type Static } from 'typebox';
 import type { Users } from '../db/types.js';
 
 /**
+ * What users.password holds for users api-v2 adds. api-v2 has no passwords
+ * (passkeys only); the column stays, NOT NULL, while frontend-v1's admin
+ * login reads it. "!" is never a valid hash, so v1's password_verify always
+ * says no.
+ */
+export const NO_PASSWORD = '!';
+
+/**
  * A user as the API shows it. Never includes the password hash.
  */
 export const User = Type.Object(

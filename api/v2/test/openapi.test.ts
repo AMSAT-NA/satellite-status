@@ -24,9 +24,14 @@ describe('OpenAPI document', () => {
     expect(Object.keys(doc.paths).sort()).toEqual([
       '/api/v2/admin/users',
       '/api/v2/admin/users/{id}',
-      '/api/v2/admin/users/{id}/password',
+      '/api/v2/admin/users/{id}/enrollment',
+      '/api/v2/admin/users/{id}/passkeys',
+      '/api/v2/admin/users/{id}/passkeys/{passkeyId}',
+      '/api/v2/auth/enrollment/complete',
+      '/api/v2/auth/enrollment/options',
       '/api/v2/auth/me',
-      '/api/v2/auth/sign-in',
+      '/api/v2/auth/passkey/options',
+      '/api/v2/auth/passkey/sign-in',
       '/api/v2/auth/sign-out',
       '/api/v2/health',
     ]);

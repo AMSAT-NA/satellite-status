@@ -18,6 +18,7 @@
   "dependencies": {
     "@react-router/node": "^8.5.5",
     "@react-router/serve": "^8.5.5",
+    "@simplewebauthn/browser": "^14.2.0",
     "isbot": "^5.2.6",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",

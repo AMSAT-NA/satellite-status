@@ -21,10 +21,14 @@ curl http://localhost:8082/api/          # the /api versions index (#38)
 | `/api/v2/` | v2's root: links to its docs, OpenAPI document and health check |
 | `/api/v2/health` | API and database status |
 | `/api/v2/docs` | Swagger UI; the OpenAPI document is `/api/v2/docs/json` |
-| `/api/v2/auth/sign-in`, `/sign-out`, `/me` | Sign-in sessions (cookie `amsat_session`). |
-| `/api/v2/admin/users` | The Users page's endpoints: list, add, edit, set password. Admins only |
+| `/api/v2/auth/passkey/*`, `/enrollment/*`, `/sign-out`, `/me` | Passkey sign-in, enrollment links, sessions (cookie `amsat_session`). No passwords. |
+| `/api/v2/admin/users` | The Users page's endpoints: list, add, edit, sign-in links, passkeys. Admins only |
 
 Sign-in, sessions and the admin guard: [`docs/agents/admin-auth.md`](../../docs/agents/admin-auth.md).
+
+Break-glass (first passkeys after deploy, or every admin locked out):
+`docker compose exec api-v2 node dist/cli/enrollment-link.js <username>`
+prints a one-time enrollment link.
 State-changing requests need an `Origin` header equal to `SITE_URL`; with
 curl, add `-H "Origin: http://localhost:8082"`.
 
