@@ -8,7 +8,6 @@ services:
     environment:
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       API_INTERNAL_URL: http://api/api/v1
-      GPDATA_SYNC_TOKEN: ${GPDATA_SYNC_TOKEN:-}
       MYSQL_HOST: db
       MYSQL_USER: satellite
       MYSQL_PASSWORD: satellite
@@ -53,7 +52,8 @@ services:
       MYSQL_DATABASE: satellite_status
       # Issue #25: no daily scheduler locally; run the sync on demand with
       #   docker compose exec api php /opt/satellite-status/bin/gpdata-sync.php
-      # or set a token here to try the admin "Sync now" button. The sync
+      # or set a token to try the v2 admin's Sync now (api-v2 calls this
+      # endpoint with the same token; docs/agents/gpdata-sync.md). The sync
       # needs GPDATA_FEED_URL (no default; same value as the repository
       # variable); without it a run aborts with that reason.
       GPDATA_SCHEDULER: "off"
@@ -98,6 +98,9 @@ services:
       # no Traefik putting v1 and v2 under one host, so the index's v1 links
       # (on this port) don't resolve; production's do (cd.yml checks).
       SITE_URL: ${SITE_URL:-http://localhost:8082}
+      # Sync now on the admin's GP data sync page runs v1's sync endpoint.
+      API_V1_INTERNAL_URL: http://api/api/v1
+      GPDATA_SYNC_TOKEN: ${GPDATA_SYNC_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy

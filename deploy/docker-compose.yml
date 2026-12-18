@@ -53,6 +53,10 @@ services:
     image: amsatorg.azurecr.io/satellite-status-api-v2:latest
     restart: unless-stopped
     env_file: .env
+    environment:
+      # The admin's Sync now runs gpdata-sync through v1 (docs/agents/gpdata-sync.md),
+      # with GPDATA_SYNC_TOKEN from .env.
+      API_V1_INTERNAL_URL: http://api/api/v1
     depends_on:
       db:
         condition: service_healthy
@@ -94,7 +98,7 @@ services:
       - traefik-public
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.satellite-status-frontend-v2.rule=Host(`status.amsat.org`) && (PathRegexp(`^/admin/(sign-in|sign-out|enroll|users)([/.].*)?$`) || PathPrefix(`/assets/`))"
+      - "traefik.http.routers.satellite-status-frontend-v2.rule=Host(`status.amsat.org`) && (PathRegexp(`^/admin/(sign-in|sign-out|enroll|dashboard|gpdata-sync|users)(/.*|\\.data)?$`) || PathPrefix(`/assets/`))"
       - "traefik.http.routers.satellite-status-frontend-v2.entrypoints=websecure"
       - "traefik.http.routers.satellite-status-frontend-v2.tls.certresolver=letsencrypt"
       - "traefik.http.routers.satellite-status-frontend-v2.priority=25"

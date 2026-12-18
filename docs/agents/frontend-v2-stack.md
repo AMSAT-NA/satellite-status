@@ -113,17 +113,22 @@ v1's admin (`frontend/v1/admin/`, the satellite pages) stays live until
 the v2 admin replaces it, so both share `/admin`, one section at a time:
 
 - **Traefik sends only the v2 admin's own paths to frontend-v2**:
-  `/admin/sign-in`, `/admin/sign-out`, `/admin/enroll` and `/admin/users`
-  (with anything after them), plus its built files under `/assets/`
+  `/admin/sign-in`, `/admin/sign-out`, `/admin/enroll`, `/admin/dashboard`,
+  `/admin/gpdata-sync` and `/admin/users` (each exactly, with `/…` after
+  it, or with `.data`), plus its built files under `/assets/`
   (`deploy/docker-compose.yml`, priority 25 over v1's catch-all 10).
   Everything else under `/admin` (`/admin/`, the `.php` pages,
-  `/admin/assets/`) still reaches v1.
+  `/admin/assets/`) still reaches v1. The rule allows only `/…` and
+  `.data` after a section name, not any `.`, because v1 has pages of the
+  same name: `/admin/dashboard.php` must stay v1's (CD probes it).
 - **Adding a v2 section** means adding it in three places: `app/routes.ts`,
   `ADMIN_PATHS` in `app/api/auth.ts` (where sign-in may return to), and the
   Traefik rule. CD's deploy check probes the routing.
 - **No v2 route at `/admin` itself** while v1 owns it; the v2 admin starts
-  at `/admin/users`. Links to v1 are plain `<a href>` (a full page load),
-  never client-side links, and the v1 dashboard links to Users.
+  at `/admin/dashboard` (`ADMIN_HOME`). Links to v1 are plain `<a href>` (a
+  full page load), never client-side links, and the v1 dashboard links to
+  the v2 sections. Name a new section after checking `frontend/v1/admin/`
+  (the v2 dashboard is `/admin/dashboard`, v1's is `dashboard.php`).
 - **No `/__manifest` requests:** `routeDiscovery: { mode: 'initial' }`
   puts every route in the first page, so the browser never asks the server
   for paths Traefik would send to v1.

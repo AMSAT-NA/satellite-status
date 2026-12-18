@@ -5,6 +5,7 @@ import swaggerUi from '@fastify/swagger-ui';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 
+import type { GpdataSyncConfig } from './config.js';
 import type { Database } from './db/index.js';
 import { sendError } from './auth/request.js';
 import { adminRoutes } from './routes/admin/index.js';
@@ -26,6 +27,8 @@ export interface AppOptions {
   db: Database;
   /** Public base URL, scheme + host, no trailing slash (SITE_URL). */
   siteUrl: string;
+  /** Where "Sync now" runs gpdata-sync (v1); null or left out: not set up. */
+  gpdataSync?: GpdataSyncConfig | null;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -76,7 +79,9 @@ export async function buildApp(options: AppOptions) {
       tags: [
         { name: 'Status', description: 'Service health' },
         { name: 'Auth', description: 'Sign-in sessions (cookie amsat_session)' },
+        { name: 'Admin: dashboard', description: "The admin's front page: counts and the last gpdata-sync run. Admins only." },
         { name: 'Admin: users', description: 'Who can sign in, and who is an admin. Admins only.' },
+        { name: 'Admin: gpdata-sync', description: 'NORAD IDs from the AMSAT GP feed: recent runs and Sync now. Admins only.' },
       ],
     },
   });
@@ -93,7 +98,11 @@ export async function buildApp(options: AppOptions) {
     }),
   });
   await app.register(authRoutes, { prefix: `${API_PREFIX}/auth`, siteUrl: options.siteUrl });
-  await app.register(adminRoutes, { prefix: `${API_PREFIX}/admin`, siteUrl: options.siteUrl });
+  await app.register(adminRoutes, {
+    prefix: `${API_PREFIX}/admin`,
+    siteUrl: options.siteUrl,
+    gpdataSync: options.gpdataSync ?? null,
+  });
   // /api (versions index) and /api/v2/ (v2's root); see routes/versions.ts.
   await app.register(versionsRoutes, { siteUrl: options.siteUrl });
 

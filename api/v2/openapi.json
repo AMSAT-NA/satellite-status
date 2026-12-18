@@ -1278,6 +1278,363 @@
         }
       }
     },
+    "/api/v2/admin/dashboard": {
+      "get": {
+        "summary": "Admin dashboard",
+        "tags": [
+          "Admin: dashboard"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "catalog",
+                        "reports",
+                        "users",
+                        "last_gpdata_sync"
+                      ],
+                      "properties": {
+                        "catalog": {
+                          "type": "object",
+                          "required": [
+                            "entries",
+                            "without_norad_id"
+                          ],
+                          "properties": {
+                            "entries": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "Catalog rows (one per spacecraft and mode, until the #26 split)."
+                            },
+                            "without_norad_id": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "Catalog rows gpdata-sync has no NORAD ID for yet."
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "reports": {
+                          "type": "object",
+                          "required": [
+                            "last_24_hours",
+                            "last_7_days",
+                            "reporters_last_7_days"
+                          ],
+                          "properties": {
+                            "last_24_hours": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "last_7_days": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "reporters_last_7_days": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "Distinct callsigns."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "By observation time."
+                        },
+                        "users": {
+                          "type": "object",
+                          "required": [
+                            "enabled",
+                            "admins"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "admins": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "Enabled admins."
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "last_gpdata_sync": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "trigger",
+                                "status",
+                                "started_at",
+                                "finished_at",
+                                "feed_records",
+                                "matched",
+                                "changed",
+                                "not_in_feed",
+                                "in_feed_without_id",
+                                "ambiguous",
+                                "reason"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "trigger": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "scheduled"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "manual"
+                                      ]
+                                    }
+                                  ],
+                                  "description": "scheduled: the daily run. manual: someone pressed Sync now."
+                                },
+                                "status": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "running"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ok"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "aborted"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "error"
+                                      ]
+                                    }
+                                  ],
+                                  "description": "ok: synced. aborted: the feed could not be used, nothing written (reason says why). error: a database error, nothing written. running: still going, or it died without finishing."
+                                },
+                                "started_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "finished_at": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "feed_records": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "matched": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Catalog spacecraft matched to the feed with an ID."
+                                },
+                                "changed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "spacecraft",
+                                      "from",
+                                      "to"
+                                    ],
+                                    "properties": {
+                                      "spacecraft": {
+                                        "type": "string"
+                                      },
+                                      "from": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "to": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  "description": "NORAD IDs this run set or corrected."
+                                },
+                                "not_in_feed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Catalog spacecraft with no match in the feed; their IDs were kept. Add them to the feed upstream."
+                                },
+                                "in_feed_without_id": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "In the feed, but without a NORAD ID yet."
+                                },
+                                "ambiguous": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "spacecraft",
+                                      "feed"
+                                    ],
+                                    "properties": {
+                                      "spacecraft": {
+                                        "type": "string"
+                                      },
+                                      "feed": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "Names that matched several feed entries with different IDs; skipped, never guessed."
+                                },
+                                "reason": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Why an aborted or error run stopped."
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/admin/users": {
       "get": {
         "summary": "List users",
@@ -2593,6 +2950,670 @@
           }
         }
       }
+    },
+    "/api/v2/admin/gpdata-sync": {
+      "get": {
+        "summary": "Recent gpdata-sync runs",
+        "tags": [
+          "Admin: gpdata-sync"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "runs",
+                        "sync_now_available"
+                      ],
+                      "properties": {
+                        "runs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "trigger",
+                              "status",
+                              "started_at",
+                              "finished_at",
+                              "feed_records",
+                              "matched",
+                              "changed",
+                              "not_in_feed",
+                              "in_feed_without_id",
+                              "ambiguous",
+                              "reason"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "trigger": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "scheduled"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "manual"
+                                    ]
+                                  }
+                                ],
+                                "description": "scheduled: the daily run. manual: someone pressed Sync now."
+                              },
+                              "status": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "running"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "ok"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "aborted"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "error"
+                                    ]
+                                  }
+                                ],
+                                "description": "ok: synced. aborted: the feed could not be used, nothing written (reason says why). error: a database error, nothing written. running: still going, or it died without finishing."
+                              },
+                              "started_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "finished_at": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "feed_records": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "matched": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Catalog spacecraft matched to the feed with an ID."
+                              },
+                              "changed": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "spacecraft",
+                                    "from",
+                                    "to"
+                                  ],
+                                  "properties": {
+                                    "spacecraft": {
+                                      "type": "string"
+                                    },
+                                    "from": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "to": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "description": "NORAD IDs this run set or corrected."
+                              },
+                              "not_in_feed": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Catalog spacecraft with no match in the feed; their IDs were kept. Add them to the feed upstream."
+                              },
+                              "in_feed_without_id": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "In the feed, but without a NORAD ID yet."
+                              },
+                              "ambiguous": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "spacecraft",
+                                    "feed"
+                                  ],
+                                  "properties": {
+                                    "spacecraft": {
+                                      "type": "string"
+                                    },
+                                    "feed": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                },
+                                "description": "Names that matched several feed entries with different IDs; skipped, never guessed."
+                              },
+                              "reason": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Why an aborted or error run stopped."
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "description": "The last 10 runs, newest first."
+                        },
+                        "sync_now_available": {
+                          "type": "boolean",
+                          "description": "false when this server has no API_V1_INTERNAL_URL or GPDATA_SYNC_TOKEN, so POST answers 503."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Run a gpdata-sync now",
+        "tags": [
+          "Admin: gpdata-sync"
+        ],
+        "description": "Runs a sync and waits for it (up to 90 seconds). The daily run does the same; use this to pick up new NORAD IDs sooner, e.g. during a launch. 200 means a run was recorded: its status says whether it synced (ok) or stopped (aborted, error) and why.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "trigger",
+                        "status",
+                        "started_at",
+                        "finished_at",
+                        "feed_records",
+                        "matched",
+                        "changed",
+                        "not_in_feed",
+                        "in_feed_without_id",
+                        "ambiguous",
+                        "reason"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "trigger": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "scheduled"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "manual"
+                              ]
+                            }
+                          ],
+                          "description": "scheduled: the daily run. manual: someone pressed Sync now."
+                        },
+                        "status": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "running"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "ok"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "aborted"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "error"
+                              ]
+                            }
+                          ],
+                          "description": "ok: synced. aborted: the feed could not be used, nothing written (reason says why). error: a database error, nothing written. running: still going, or it died without finishing."
+                        },
+                        "started_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "finished_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "feed_records": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "matched": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Catalog spacecraft matched to the feed with an ID."
+                        },
+                        "changed": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "spacecraft",
+                              "from",
+                              "to"
+                            ],
+                            "properties": {
+                              "spacecraft": {
+                                "type": "string"
+                              },
+                              "from": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "to": {
+                                "type": "integer"
+                              }
+                            }
+                          },
+                          "description": "NORAD IDs this run set or corrected."
+                        },
+                        "not_in_feed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Catalog spacecraft with no match in the feed; their IDs were kept. Add them to the feed upstream."
+                        },
+                        "in_feed_without_id": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "In the feed, but without a NORAD ID yet."
+                        },
+                        "ambiguous": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "spacecraft",
+                              "feed"
+                            ],
+                            "properties": {
+                              "spacecraft": {
+                                "type": "string"
+                              },
+                              "feed": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "description": "Names that matched several feed entries with different IDs; skipped, never guessed."
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why an aborted or error run stopped."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable, machine-readable code, e.g. not_signed_in."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation."
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "tags": [
@@ -2605,8 +3626,16 @@
       "description": "Sign-in sessions (cookie amsat_session)"
     },
     {
+      "name": "Admin: dashboard",
+      "description": "The admin's front page: counts and the last gpdata-sync run. Admins only."
+    },
+    {
       "name": "Admin: users",
       "description": "Who can sign in, and who is an admin. Admins only."
+    },
+    {
+      "name": "Admin: gpdata-sync",
+      "description": "NORAD IDs from the AMSAT GP feed: recent runs and Sync now. Admins only."
     }
   ]
 }

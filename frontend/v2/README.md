@@ -19,7 +19,7 @@ still v1's (`docs/agents/frontend-v2-stack.md`, "Sharing /admin with v1").
 SITE_URL=http://localhost:5173 docker compose up -d db api-v2
 cd frontend/v2
 npm ci
-npm run dev                         # http://localhost:5173/admin/users
+npm run dev                         # http://localhost:5173/admin/dashboard
 ```
 
 The dev server forwards `/api` to api-v2 (`API_PROXY_TARGET`, default
@@ -47,6 +47,8 @@ you're signed in.
 |---|---|
 | `/admin/sign-in` | Sign in with a passkey (returns to the page that asked) |
 | `/admin/enroll#<token>` | Set up a passkey from a one-time link |
+| `/admin/dashboard` | Where the admin starts: report, catalog and user counts, the last GP data sync |
+| `/admin/gpdata-sync` | GP data sync: Sync now (replaces v1's button), the last run in full, recent runs |
 | `/admin/users` | Users: list; add (`/admin/users/new`); edit details, admin and disabled; passkeys and sign-in links (`/admin/users/:id`) |
 
 Admin pages load their data in the browser (`clientLoader` /

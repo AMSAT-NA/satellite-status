@@ -9,13 +9,18 @@ describe('safeNext (where sign-in returns to)', () => {
   it.each([
     ['/admin/users', '/admin/users'],
     ['/admin/users/3?x=1', '/admin/users/3?x=1'],
-    ['/admin', '/admin/users'],
-    [null, '/admin/users'],
-    ['https://evil.example/admin/users', '/admin/users'],
-    ['//evil.example/admin/users', '/admin/users'],
-    ['/admin/usersx', '/admin/users'],
-    ['/admin/manage_satellites.php', '/admin/users'],
-    ['/', '/admin/users'],
+    ['/admin/dashboard', '/admin/dashboard'],
+    ['/admin/gpdata-sync', '/admin/gpdata-sync'],
+    ['/admin', '/admin/dashboard'],
+    [null, '/admin/dashboard'],
+    ['https://evil.example/admin/users', '/admin/dashboard'],
+    ['//evil.example/admin/users', '/admin/dashboard'],
+    ['/admin/usersx', '/admin/dashboard'],
+    ['/admin/manage_satellites.php', '/admin/dashboard'],
+    // v1's pages of the same name stay v1's.
+    ['/admin/dashboard.php', '/admin/dashboard'],
+    ['/admin/gpdata_sync.php', '/admin/dashboard'],
+    ['/', '/admin/dashboard'],
   ])('%s -> %s', (next, expected) => {
     expect(safeNext(next)).toBe(expected);
   });

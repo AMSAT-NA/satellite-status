@@ -375,6 +375,9 @@ jobs:
           grep -q 'Sign in' /tmp/b
           grep -qi '^x-frame-options: DENY' /tmp/h
           curl -sf -o /tmp/e "$SITE/admin/enroll"
+          for P in dashboard gpdata-sync users; do
+            curl -sf -o /tmp/p "$SITE/admin/$P"; grep -q '/assets/' /tmp/p
+          done
           ASSET=$(grep -o '/assets/[^"]*\.js' /tmp/b | head -1)
           echo "asset: $ASSET"; [ -n "$ASSET" ]
           curl -sf -o /dev/null "$SITE$ASSET"
@@ -382,6 +385,10 @@ jobs:
           S=$(curl -s -o /tmp/v1 -w "%{http_code}" "$SITE/admin/login.php")
           echo "/admin/login.php -> $S"; [ "$S" = "200" ]
           ! grep -q 'Sign in with a passkey' /tmp/v1
+          # v1's dashboard.php shares a name with the v2 dashboard and must stay v1's
+          # (it redirects to v1's login when signed out).
+          S=$(curl -s -o /dev/null -w "%{http_code}" "$SITE/admin/dashboard.php")
+          echo "/admin/dashboard.php -> $S"; [ "$S" = "302" ]
 
   # ── Discord: deploy result ───────────────────────────────────────────────────
   # Needs the DISCORD_WEBHOOK_URL Actions secret (org-level). Silent if unset.

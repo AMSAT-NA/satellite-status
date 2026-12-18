@@ -647,3 +647,12 @@ CHANGE LOG:
       rest of /admin, the satellite pages, stays on v1's admin until
       each part is replaced; the two link to each other. Deploy checks
       that both answer on their own paths. (Issue #75, PR #118)
+    - The v2 admin gets its dashboard (/admin/dashboard: report, catalog
+      and user counts, the last GP data sync) and a GP data sync page
+      (/admin/gpdata-sync: Sync now, the last run in full, recent runs).
+      Sync now moves there from v1's dashboard: api-v2 runs v1's
+      existing sync endpoint over the internal network, so the token no
+      longer sits in v1's frontend. v1's dashboard links to the new
+      pages; its Sync now page is removed. The v2 admin now starts at
+      the dashboard. Passkeys made from now on are labelled
+      "AMSAT - Satellite Status". No database migration. (Issue #75, PR #119)

@@ -15,6 +15,8 @@ export default [
     // Opened from a one-time link (no session needed).
     route('enroll', 'routes/admin/enroll.tsx'),
     layout('routes/admin/layout.tsx', [
+      route('dashboard', 'routes/admin/dashboard.tsx'),
+      route('gpdata-sync', 'routes/admin/gpdata-sync.tsx'),
       route('users', 'routes/admin/users.tsx'),
       route('users/new', 'routes/admin/user-new.tsx'),
       route('users/:id', 'routes/admin/user-edit.tsx'),

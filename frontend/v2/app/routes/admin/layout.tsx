@@ -42,7 +42,9 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         <nav>
           <strong className="brand">Status admin</strong>
           {/* v1's admin is another app: a full page load, not a client route. */}
+          <NavLink to="/admin/dashboard">Dashboard</NavLink>
           <a href={V1_ADMIN}>Satellites</a>
+          <NavLink to="/admin/gpdata-sync">GP data sync</NavLink>
           <NavLink to="/admin/users">Users</NavLink>
         </nav>
         <Form method="post" action="/admin/sign-out" className="signout">

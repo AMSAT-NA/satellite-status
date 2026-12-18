@@ -6,6 +6,7 @@ const config = loadConfig();
 const app = await buildApp({
   db: createDatabase(config.db),
   siteUrl: config.siteUrl,
+  gpdataSync: config.gpdataSync,
   logger: true,
 });
 
