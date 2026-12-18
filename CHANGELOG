@@ -659,5 +659,5 @@ CHANGE LOG:
       WILDAPRICOT_CLIENT_ID and WILDAPRICOT_CLIENT_SECRET. Database
       iteration 2c (2026_12_18_wildapricot_sign_in.sql) makes
       users.email nullable and adds users.amsat_member_number and
-      auth_session.method; it has to run in production before this
-      merges. (Issue #44, PR #120)
+      auth_session.method; run by hand on azure193 on 2026-12-18,
+      before this merged. (Issue #44, PR #120)
