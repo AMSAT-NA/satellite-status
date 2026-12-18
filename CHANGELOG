@@ -601,4 +601,4 @@ CHANGE LOG:
 2026-12-18:
     - README: added Look4Sat, OscarWatch, SkyRoof and ArkSignal to the
       "Known API consumers" list, from clients seen in Cloudflare traffic.
-      Docs only. (PR #TBD)
+      Docs only. (PR #112)
