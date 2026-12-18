@@ -656,4 +656,4 @@ TBD:
       longer sits in v1's frontend. v1's dashboard links to the new
       pages; its Sync now page is removed. The v2 admin now starts at
       the dashboard. Passkeys made from now on are labelled
-      "AMSAT - Satellite Status". No database migration. (Issue #75)
+      "AMSAT - Satellite Status". No database migration. (Issue #75, PR #119)
