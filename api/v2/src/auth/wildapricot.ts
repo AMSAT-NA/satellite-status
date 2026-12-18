@@ -31,6 +31,11 @@ export interface WildApricotMember {
   callsign: string | null;
   /** The AMSAT Member Number field. */
   memberNumber: string | null;
+  /**
+   * Which top-level properties and field names WildApricot sent (names
+   * only, never values), logged at sign-in so a missing field can be traced.
+   */
+  seen?: { keys: string[]; fields: string[] };
 }
 
 export interface WildApricotClient {
@@ -114,6 +119,10 @@ export function parseContact(body: unknown): WildApricotMember {
     status: text(contact['Status']) ?? (statusField === undefined ? null : text(statusField.Value)) ?? field('Membership status'),
     callsign: field(CALLSIGN_FIELD),
     memberNumber: field(MEMBER_NUMBER_FIELD),
+    seen: {
+      keys: Object.keys(contact).sort(),
+      fields: fields.map((f) => (typeof f.FieldName === 'string' ? f.FieldName : '?')),
+    },
   };
 }
 
@@ -155,14 +164,30 @@ export function wildApricotClient(config: WildApricotConfig, fetchFn: typeof fet
         throw new Error('WildApricot token response has no access_token.');
       }
 
+      const headers = { authorization: `Bearer ${token}`, accept: 'application/json' };
       const meResponse = await fetchFn(`${API_URL}/accounts/${config.accountId}/contacts/me?includeDetails=true`, {
-        headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+        headers,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!meResponse.ok) {
         throw new Error(`WildApricot contacts/me failed: HTTP ${meResponse.status}`);
       }
-      return parseContact(await meResponse.json());
+      const me = parseContact(await meResponse.json());
+      if (me.seen !== undefined && me.seen.fields.length > 0) {
+        return me;
+      }
+      // contacts/me came back without custom fields: read the member's own
+      // full record, which carries FieldValues. Keep contacts/me's answer if
+      // the token isn't allowed that.
+      const contactResponse = await fetchFn(`${API_URL}/accounts/${config.accountId}/contacts/${me.contactId}`, {
+        headers,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!contactResponse.ok) {
+        return { ...me, seen: { keys: me.seen?.keys ?? [], fields: [`(contacts/${me.contactId}: HTTP ${contactResponse.status})`] } };
+      }
+      const full = parseContact(await contactResponse.json());
+      return { ...full, status: full.status ?? me.status, contactId: me.contactId };
     },
   };
 }

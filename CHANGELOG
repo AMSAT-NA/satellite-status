@@ -670,3 +670,8 @@ CHANGE LOG:
       users.email nullable and adds users.amsat_member_number and
       auth_session.method; run by hand on azure193 on 2026-12-18,
       before this merged. (Issue #44, PR #120)
+    - WildApricot sign-in reads the member's full contact record when
+      contacts/me comes back without custom fields (the first real
+      sign-in showed no call sign or member number), and logs which
+      field names WildApricot sent, never their values, to trace a
+      missing field. (Issue #44, PR #121)

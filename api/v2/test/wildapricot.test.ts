@@ -38,7 +38,7 @@ describe('parseContact', () => {
           { FieldName: 'AMSAT Member Number', Value: 31337, SystemCode: 'custom-2' },
         ],
       }),
-    ).toEqual({ contactId: 7, firstName: 'Ada', lastName: 'Lovelace', status: 'Active', callsign: 'K1ABC/P', memberNumber: '31337' });
+    ).toMatchObject({ contactId: 7, firstName: 'Ada', lastName: 'Lovelace', status: 'Active', callsign: 'K1ABC/P', memberNumber: '31337' });
   });
 
   it('falls back to the membership status field, and treats empty fields as missing', () => {
@@ -102,6 +102,23 @@ describe('wildApricotClient', () => {
     const [meUrl, meInit] = fetchFn.mock.calls[1] as unknown as [string, RequestInit];
     expect(meUrl).toBe('https://api.wildapricot.org/v2.2/accounts/99/contacts/me?includeDetails=true');
     expect((meInit.headers as Record<string, string>)['authorization']).toBe('Bearer tok');
+  });
+
+  it("reads the member's full record when contacts/me has no custom fields", async () => {
+    const fetchFn = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.startsWith('https://oauth.wildapricot.org/')) {
+        return Response.json({ access_token: 'tok' });
+      }
+      if (u.includes('/contacts/me')) {
+        return Response.json({ Id: 5, FirstName: 'A', Status: 'Active' });
+      }
+      return Response.json({ Id: 5, FirstName: 'A', FieldValues: [{ FieldName: 'Call Sign', Value: 'W1AW' }] });
+    });
+    const result = await wildApricotClient(config, fetchFn as unknown as typeof fetch).fetchMember('c', CALLBACK);
+
+    expect(String(fetchFn.mock.calls[2]?.[0])).toBe('https://api.wildapricot.org/v2.2/accounts/99/contacts/5');
+    expect(result).toMatchObject({ contactId: 5, callsign: 'W1AW', status: 'Active', seen: { fields: ['Call Sign'] } });
   });
 
   it('fails when WildApricot refuses the code', async () => {
