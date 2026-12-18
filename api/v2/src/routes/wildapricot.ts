@@ -148,6 +148,8 @@ export const wildApricotRoutes: FastifyPluginAsyncTypebox<WildApricotRoutesOptio
         return toAccount(reply, 'unavailable');
       }
 
+      // Names only, never values: which properties and fields WildApricot sent.
+      request.log.info({ wa_contact_id: member.contactId, wa_keys: member.seen?.keys, wa_fields: member.seen?.fields }, 'wildapricot contact read');
       if (!canSignIn(member)) {
         request.log.info({ wa_contact_id: member.contactId, status: member.status }, 'wildapricot sign-in refused: not a current member');
         return toAccount(reply, 'not_member');
