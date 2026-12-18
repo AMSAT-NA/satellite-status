@@ -118,15 +118,19 @@ Integration > Authorized applications > Authorize application):
 Tests never reach WildApricot. `buildApp` takes a `WildApricotClient`, and
 the tests pass `FakeWildApricot` (`api/v2/test/helpers.ts`).
 
-## To confirm against the real app
+## What WildApricot actually returns (first real sign-in, 2026-12-18)
 
-The WildApricot docs don't list the fields `contacts_me` returns. With a
-real sign-in, confirm that:
-- `includeDetails=true` returns the **Call Sign** and **AMSAT Member
-  Number** custom fields. If either is admin-only in WildApricot's field
-  settings, the member's own token may not see it.
-- The membership status arrives as `Status`, or as the system field with
-  code `Status`, the two places `parseContact` reads it from.
-
-If either is different, adjust `parseContact` and record the actual
-shape here.
+- **Admin API** `v2.2/accounts/{id}/contacts/me?includeDetails=true`,
+  called with a member's own token, returns `Id`, `FirstName`,
+  `LastName`, `DisplayName`, `Email`, `Status`, `MembershipLevel`,
+  `IsAccountAdministrator`, and a few more. It has **no `FieldValues`**:
+  `includeDetails` is ignored there. Status is read from `Status`.
+- **`v2.2/accounts/{id}/contacts/{id}`** answers **403** to a member's
+  own token.
+- So custom fields (Call Sign, AMSAT Member Number) come from the
+  **Public API**: `publicview/v1/accounts/{id}/contacts/me?includeDetails=true`,
+  called with the same token. Its `includeDetails` adds `FieldValues`.
+  The field must be visible to the member (Access "Edit in own profile"
+  or "View only"), which Call Sign is.
+- Each sign-in logs `wildapricot contact read`, with the property and
+  field *names* it got (never values). Check it if a field goes missing.
