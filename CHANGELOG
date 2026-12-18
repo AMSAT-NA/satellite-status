@@ -622,6 +622,8 @@ CHANGE LOG:
       can't be locked out. Existing admins sign in with their current
       passwords. Off in production (ADMIN_ENABLED) until the v2 admin
       release. No v1 API change. (Issue #75, PR #109)
+    - README: added Rinko, a QQ/Telegram bot, to the "Known API consumers"
+      list. Docs only. (PR #113)
 
 TBD:
     - frontend-v2 starts: the React Router app in frontend/v2 with the
