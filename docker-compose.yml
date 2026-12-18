@@ -98,6 +98,12 @@ services:
       # no Traefik putting v1 and v2 under one host, so the index's v1 links
       # (on this port) don't resolve; production's do (cd.yml checks).
       SITE_URL: ${SITE_URL:-http://localhost:8082}
+      # Member sign-in (docs/agents/wildapricot-auth.md). Placeholders let
+      # api-v2 start locally; signing in with WildApricot needs a real app.
+      WILDAPRICOT_SITE_URL: ${WILDAPRICOT_SITE_URL:-https://launch.amsat.org}
+      WILDAPRICOT_ACCOUNT_ID: ${WILDAPRICOT_ACCOUNT_ID:-1}
+      WILDAPRICOT_CLIENT_ID: ${WILDAPRICOT_CLIENT_ID:-local-placeholder}
+      WILDAPRICOT_CLIENT_SECRET: ${WILDAPRICOT_CLIENT_SECRET:-local-placeholder}
       # Sync now on the admin's GP data sync page runs v1's sync endpoint.
       API_V1_INTERNAL_URL: http://api/api/v1
       GPDATA_SYNC_TOKEN: ${GPDATA_SYNC_TOKEN:-}

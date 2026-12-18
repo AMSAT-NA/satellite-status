@@ -1,4 +1,4 @@
-import { Form, NavLink, Outlet, useRouteLoaderData } from 'react-router';
+import { Form, NavLink, Outlet, redirect, useRouteLoaderData } from 'react-router';
 
 import { handleAuthFailure, V1_ADMIN } from '~/api/auth';
 import { api, type User } from '~/api/client';
@@ -10,6 +10,12 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   handleAuthFailure(response, request);
   if (data === undefined) {
     throw new Error('Could not reach the API.');
+  }
+  // Signed in with WildApricot: the admin needs a passkey sign-in
+  // (docs/agents/wildapricot-auth.md), which replaces that session.
+  if (data.session.method !== 'passkey') {
+    const here = new URL(request.url);
+    throw redirect(`/admin/sign-in?next=${encodeURIComponent(here.pathname + here.search)}`);
   }
   if (!data.data.is_admin) {
     throw new Response('Only admins can use these pages.', { status: 403, statusText: 'Only admins can use these pages.' });

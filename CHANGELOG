@@ -656,3 +656,17 @@ CHANGE LOG:
       pages; its Sync now page is removed. The v2 admin now starts at
       the dashboard. Passkeys made from now on are labelled
       "AMSAT - Satellite Status". No database migration. (Issue #75, PR #119)
+    - AMSAT members can sign in with WildApricot: "Sign in with
+      launch.amsat.org" on the new /account page sends them to AMSAT's
+      WildApricot site and back. Only current members (Active or
+      PendingRenewal) get in. Their name, call sign and member number
+      are copied from their AMSAT profile at every sign-in; their email
+      isn't stored. The account page shows those details, or asks them
+      to add a valid call sign to their profile. A WildApricot sign-in
+      never opens the admin, which still needs a passkey. api-v2 now
+      needs WILDAPRICOT_SITE_URL, WILDAPRICOT_ACCOUNT_ID,
+      WILDAPRICOT_CLIENT_ID and WILDAPRICOT_CLIENT_SECRET. Database
+      iteration 2c (2026_12_18_wildapricot_sign_in.sql) makes
+      users.email nullable and adds users.amsat_member_number and
+      auth_session.method; run by hand on azure193 on 2026-12-18,
+      before this merged. (Issue #44, PR #120)

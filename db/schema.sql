@@ -80,17 +80,19 @@ CREATE TABLE `users` (
   `id`                     int(11)          NOT NULL AUTO_INCREMENT,
   `username`               varchar(255)     NOT NULL,
   `password`               varchar(255)     NOT NULL,
-  `email`                  varchar(255)     NOT NULL,
+  `email`                  varchar(255)     DEFAULT NULL,
   `display_name`           varchar(255)     DEFAULT NULL,
   `callsign`               varchar(15)      DEFAULT NULL,
   `wildapricot_contact_id` int(10) unsigned DEFAULT NULL,
+  `amsat_member_number`    varchar(20)      DEFAULT NULL,
   `is_admin`               tinyint(1)       NOT NULL DEFAULT 0,
   `created_at`             timestamp        NOT NULL DEFAULT current_timestamp(),
   `last_login_at`          timestamp        NULL DEFAULT NULL,
   `disabled_at`            timestamp        NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_username` (`username`),
-  UNIQUE KEY `uq_users_wildapricot_contact_id` (`wildapricot_contact_id`)
+  UNIQUE KEY `uq_users_wildapricot_contact_id` (`wildapricot_contact_id`),
+  KEY `idx_users_amsat_member_number` (`amsat_member_number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- api-v2 sign-in sessions (docs/agents/admin-auth.md). Only the SHA-256 of
@@ -99,6 +101,8 @@ CREATE TABLE `users` (
 CREATE TABLE `auth_session` (
   `token_hash`   binary(32) NOT NULL,
   `user_id`      int(11)    NOT NULL,
+  -- How the session started. Admin endpoints need a passkey session.
+  `method`       enum('passkey','wildapricot') NOT NULL DEFAULT 'passkey',
   `created_at`   timestamp  NOT NULL DEFAULT current_timestamp(),
   `last_seen_at` timestamp  NOT NULL DEFAULT current_timestamp(),
   `expires_at`   timestamp  NOT NULL,

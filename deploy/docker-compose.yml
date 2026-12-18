@@ -80,8 +80,8 @@ services:
 
   # frontend-v2 (React Router; docs/agents/frontend-v2-stack.md). Shares
   # /admin with v1's admin until v1's is retired ("Sharing /admin with v1"):
-  # only the v2 admin's own paths come here, and its built files under
-  # /assets/. Priority 25 outranks v1's catch-all frontend router (10);
+  # only the v2 admin's own paths come here, plus the member account page
+  # (/account, #44) and its built files under /assets/. Priority 25 outranks v1's catch-all frontend router (10);
   # everything else under /admin (/admin/, the .php pages, /admin/assets/)
   # still goes to v1. It holds no secrets and calls nothing itself: the
   # browser calls api-v2 at /api/v2.
@@ -98,7 +98,7 @@ services:
       - traefik-public
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.satellite-status-frontend-v2.rule=Host(`status.amsat.org`) && (PathRegexp(`^/admin/(sign-in|sign-out|enroll|dashboard|gpdata-sync|users)(/.*|\\.data)?$`) || PathPrefix(`/assets/`))"
+      - "traefik.http.routers.satellite-status-frontend-v2.rule=Host(`status.amsat.org`) && (PathRegexp(`^/admin/(sign-in|sign-out|enroll|dashboard|gpdata-sync|users)(/.*|\\.data)?$`) || Path(`/account`) || PathPrefix(`/assets/`))"
       - "traefik.http.routers.satellite-status-frontend-v2.entrypoints=websecure"
       - "traefik.http.routers.satellite-status-frontend-v2.tls.certresolver=letsencrypt"
       - "traefik.http.routers.satellite-status-frontend-v2.priority=25"

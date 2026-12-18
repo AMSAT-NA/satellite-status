@@ -101,8 +101,9 @@ All sign-in tables start with `auth_` (Matt, 2026-12-18): `auth_session`,
 ## Admin endpoints and the feature flag
 
 - Everything under `/api/v2/admin/` requires a signed-in user with
-  `is_admin = 1` and `disabled_at IS NULL`: 401 without a valid session,
-  403 for a signed-in non-admin. These checks run in `onRequest` hooks,
+  `is_admin = 1` and `disabled_at IS NULL`, whose session started with a
+  passkey (`auth_session.method`): 401 without a valid session, 403 for
+  a signed-in non-admin or a WildApricot session (`wildapricot-auth.md`). These checks run in `onRequest` hooks,
   before the body is validated, so a signed-out caller learns nothing
   about what an endpoint accepts.
 - Unknown body fields are rejected (400), not silently dropped, so a typo
@@ -141,8 +142,9 @@ gets someone back in.
 
 ## Not decided here
 
-- WildApricot sign-in (#44): adds a second way in, the same session.
-  Whether admins may use it, or must keep using passkeys, is open.
+- (Decided 2026-12-18) WildApricot sign-in (#44) is a second way in for
+  members, with the same sessions. It never opens the admin: admin
+  endpoints need a passkey session. See `wildapricot-auth.md`.
 - Sending enrollment links by email: for now the admin copies the link
   and sends it themselves. Email delivery can come later; it would only
   deliver links, never sign anyone in.

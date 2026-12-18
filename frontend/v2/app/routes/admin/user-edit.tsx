@@ -51,10 +51,12 @@ export async function clientAction({ request, params }: Route.ClientActionArgs):
       : { intent, ok: false, message: errorMessage(error) };
   }
 
+  // Members who sign in with WildApricot have no email stored; leave it unset.
+  const email = String(form.get('email') ?? '').trim();
   const { error, response } = await api.PATCH('/api/v2/admin/users/{id}', {
     params: { path: { id } },
     body: {
-      email: String(form.get('email') ?? '').trim(),
+      ...(email === '' ? {} : { email }),
       display_name: optional(form.get('display_name')),
       callsign: optional(form.get('callsign')),
       is_admin: form.get('is_admin') === 'on',
@@ -113,6 +115,7 @@ export default function EditUser({ loaderData, actionData }: Route.ComponentProp
       <h1>{user.username}</h1>
       <p className="muted">
         Added {formatTime(user.created_at)} · last sign-in {formatTime(user.last_login_at)}
+        {user.amsat_member_number !== null && <> · AMSAT member {user.amsat_member_number}</>}
       </p>
 
       {/* key: reset the form to the saved values after each save */}
@@ -120,7 +123,7 @@ export default function EditUser({ loaderData, actionData }: Route.ComponentProp
         <input type="hidden" name="intent" value="details" />
         <label>
           Email
-          <input name="email" type="email" required maxLength={255} defaultValue={user.email} />
+          <input name="email" type="email" required={user.email !== null} maxLength={255} defaultValue={user.email ?? ''} />
         </label>
         <label>
           Name <span className="muted">(optional)</span>

@@ -336,6 +336,7 @@
                         "email",
                         "display_name",
                         "callsign",
+                        "amsat_member_number",
                         "is_admin",
                         "created_at",
                         "last_login_at",
@@ -349,7 +350,15 @@
                           "type": "string"
                         },
                         "email": {
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null for members who signed in with WildApricot: their email isn't stored."
                         },
                         "display_name": {
                           "anyOf": [
@@ -370,6 +379,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "amsat_member_number": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "From WildApricot, for members."
                         },
                         "is_admin": {
                           "type": "boolean"
@@ -855,6 +875,7 @@
                         "email",
                         "display_name",
                         "callsign",
+                        "amsat_member_number",
                         "is_admin",
                         "created_at",
                         "last_login_at",
@@ -868,7 +889,15 @@
                           "type": "string"
                         },
                         "email": {
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null for members who signed in with WildApricot: their email isn't stored."
                         },
                         "display_name": {
                           "anyOf": [
@@ -889,6 +918,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "amsat_member_number": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "From WildApricot, for members."
                         },
                         "is_admin": {
                           "type": "boolean"
@@ -1149,7 +1189,7 @@
         "tags": [
           "Auth"
         ],
-        "description": "The user the session cookie belongs to; 401 when signed out or the session has ended.",
+        "description": "The user the session cookie belongs to, and how they signed in; 401 when signed out or the session has ended.",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -1158,7 +1198,8 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "data"
+                    "data",
+                    "session"
                   ],
                   "properties": {
                     "data": {
@@ -1169,6 +1210,7 @@
                         "email",
                         "display_name",
                         "callsign",
+                        "amsat_member_number",
                         "is_admin",
                         "created_at",
                         "last_login_at",
@@ -1182,7 +1224,15 @@
                           "type": "string"
                         },
                         "email": {
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null for members who signed in with WildApricot: their email isn't stored."
                         },
                         "display_name": {
                           "anyOf": [
@@ -1203,6 +1253,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "amsat_member_number": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "From WildApricot, for members."
                         },
                         "is_admin": {
                           "type": "boolean"
@@ -1232,6 +1293,32 @@
                               "type": "null"
                             }
                           ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "session": {
+                      "type": "object",
+                      "required": [
+                        "method"
+                      ],
+                      "properties": {
+                        "method": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "passkey"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "wildapricot"
+                              ]
+                            }
+                          ],
+                          "description": "How this session was started. The admin needs a passkey session."
                         }
                       },
                       "additionalProperties": false
@@ -1274,6 +1361,63 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/wildapricot/start": {
+      "get": {
+        "summary": "Sign in with WildApricot",
+        "tags": [
+          "Auth"
+        ],
+        "description": "A link for the browser, not an API call: redirects to AMSAT's WildApricot sign-in page, which sends the member back to /callback.",
+        "responses": {
+          "302": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v2/auth/wildapricot/callback": {
+      "get": {
+        "summary": "Return from WildApricot",
+        "tags": [
+          "Auth"
+        ],
+        "description": "Where WildApricot sends the member back. Checks the state, reads their contact record, and starts a session (amsat_session cookie). Always redirects to /account, with ?sign_in=<reason> if it didn't work.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "in": "query",
+            "name": "code",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "in": "query",
+            "name": "state",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "in": "query",
+            "name": "error",
+            "required": false
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Default Response"
           }
         }
       }
@@ -1662,6 +1806,7 @@
                           "email",
                           "display_name",
                           "callsign",
+                          "amsat_member_number",
                           "is_admin",
                           "created_at",
                           "last_login_at",
@@ -1675,7 +1820,15 @@
                             "type": "string"
                           },
                           "email": {
-                            "type": "string"
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Null for members who signed in with WildApricot: their email isn't stored."
                           },
                           "display_name": {
                             "anyOf": [
@@ -1696,6 +1849,17 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "amsat_member_number": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "From WildApricot, for members."
                           },
                           "is_admin": {
                             "type": "boolean"
@@ -1885,6 +2049,7 @@
                         "email",
                         "display_name",
                         "callsign",
+                        "amsat_member_number",
                         "is_admin",
                         "created_at",
                         "last_login_at",
@@ -1898,7 +2063,15 @@
                           "type": "string"
                         },
                         "email": {
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null for members who signed in with WildApricot: their email isn't stored."
                         },
                         "display_name": {
                           "anyOf": [
@@ -1919,6 +2092,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "amsat_member_number": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "From WildApricot, for members."
                         },
                         "is_admin": {
                           "type": "boolean"
@@ -2180,6 +2364,7 @@
                         "email",
                         "display_name",
                         "callsign",
+                        "amsat_member_number",
                         "is_admin",
                         "created_at",
                         "last_login_at",
@@ -2193,7 +2378,15 @@
                           "type": "string"
                         },
                         "email": {
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null for members who signed in with WildApricot: their email isn't stored."
                         },
                         "display_name": {
                           "anyOf": [
@@ -2214,6 +2407,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "amsat_member_number": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "From WildApricot, for members."
                         },
                         "is_admin": {
                           "type": "boolean"
@@ -3623,7 +3827,7 @@
     },
     {
       "name": "Auth",
-      "description": "Sign-in sessions (cookie amsat_session)"
+      "description": "Sign-in (passkeys, or WildApricot for members) and sessions (cookie amsat_session)"
     },
     {
       "name": "Admin: dashboard",

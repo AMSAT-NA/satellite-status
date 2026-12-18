@@ -1,7 +1,6 @@
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { FastifyReply } from 'fastify';
-import { sql } from 'kysely';
 import { Type } from 'typebox';
 
 import {
@@ -13,13 +12,8 @@ import {
   verifySignIn,
 } from '../auth/passkeys.js';
 import { ErrorResponse, loadSessionUser, requireSameOrigin, sendError, sessionToken } from '../auth/request.js';
-import {
-  createSession,
-  deleteSession,
-  purgeExpiredSessions,
-  SESSION_ABSOLUTE_HOURS,
-  SESSION_COOKIE,
-} from '../auth/sessions.js';
+import { deleteSession, SESSION_COOKIE } from '../auth/sessions.js';
+import { sessionCookieOptions, startSession as beginSession } from '../auth/start-session.js';
 import { toUser, User, USER_COLUMNS } from '../auth/users.js';
 
 export interface AuthRoutesOptions {
@@ -27,6 +21,20 @@ export interface AuthRoutesOptions {
 }
 
 const UserResponse = Type.Object({ data: User }, { additionalProperties: false });
+const MeResponse = Type.Object(
+  {
+    data: User,
+    session: Type.Object(
+      {
+        method: Type.Union([Type.Literal('passkey'), Type.Literal('wildapricot')], {
+          description: 'How this session was started. The admin needs a passkey session.',
+        }),
+      },
+      { additionalProperties: false },
+    ),
+  },
+  { additionalProperties: false },
+);
 
 /**
  * WebAuthn options and answers are defined by the WebAuthn spec and passed
@@ -76,21 +84,18 @@ const INVALID_LINK = 'This link has expired or has already been used. Ask an adm
 /**
  * /api/v2/auth: passkey sign-in, enrollment links, sign-out and the
  * signed-in user (docs/agents/admin-auth.md). There are no passwords.
+ * WildApricot member sign-in is in routes/wildapricot.ts.
  */
 export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (app, options) => {
   const rp = relyingParty(options.siteUrl);
-  const secure = options.siteUrl.startsWith('https://');
-  const cookieOptions = { path: '/', httpOnly: true, secure, sameSite: 'strict' as const };
+  const cookieOptions = sessionCookieOptions(options.siteUrl);
   const rateLimit = { rateLimit: { max: SIGN_IN_LIMIT_PER_MINUTE, timeWindow: '1 minute' } };
 
   app.addHook('onRequest', requireSameOrigin(options.siteUrl));
 
   /** Starts a session for a user, sets the cookie, and returns the user. */
   async function startSession(reply: FastifyReply, userId: number) {
-    await purgeExpiredSessions(app.db);
-    const token = await createSession(app.db, userId);
-    await app.db.updateTable('users').set({ last_login_at: sql<Date>`NOW()` }).where('id', '=', userId).execute();
-    void reply.setCookie(SESSION_COOKIE, token, { ...cookieOptions, maxAge: SESSION_ABSOLUTE_HOURS * 3600 });
+    await beginSession(app.db, reply, options.siteUrl, userId, 'passkey');
     const user = await app.db.selectFrom('users').select(USER_COLUMNS).where('id', '=', userId).executeTakeFirstOrThrow();
     return { data: toUser(user) };
   }
@@ -238,9 +243,10 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
       onRequest: loadSessionUser,
       schema: {
         summary: 'The signed-in user',
-        description: 'The user the session cookie belongs to; 401 when signed out or the session has ended.',
+        description:
+          'The user the session cookie belongs to, and how they signed in; 401 when signed out or the session has ended.',
         tags: ['Auth'],
-        response: { 200: UserResponse, 401: ErrorResponse },
+        response: { 200: MeResponse, 401: ErrorResponse },
       },
     },
     async (request, reply) => {
@@ -252,7 +258,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
         .select(USER_COLUMNS)
         .where('id', '=', request.sessionUser.id)
         .executeTakeFirstOrThrow();
-      return { data: toUser(user) };
+      return { data: toUser(user), session: { method: request.sessionUser.method } };
     },
   );
 };

@@ -59,12 +59,20 @@ export const loadSessionUser: onRequestHookHandler = async function (request) {
   request.sessionUser = token === undefined ? null : await findSessionUser(this.db, token);
 };
 
-/** 401 unless signed in, 403 unless an admin. Runs after loadSessionUser. */
+/**
+ * 401 unless signed in, 403 unless an admin who signed in with a passkey.
+ * A WildApricot sign-in never opens the admin, even for an admin, so admin
+ * access doesn't depend on WildApricot (docs/agents/wildapricot-auth.md).
+ * Runs after loadSessionUser.
+ */
 export const requireAdmin: onRequestHookHandler = async (request, reply) => {
   if (request.sessionUser === null) {
     return sendError(reply, 401, 'not_signed_in', 'Sign in first.');
   }
   if (!request.sessionUser.is_admin) {
     return sendError(reply, 403, 'not_admin', 'Only admins can do this.');
+  }
+  if (request.sessionUser.method !== 'passkey') {
+    return sendError(reply, 403, 'passkey_required', 'The admin pages need a passkey sign-in.');
   }
 };

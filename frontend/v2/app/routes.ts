@@ -4,6 +4,10 @@ export default [
   // Public pages come later (docs/agents/frontend-v2-stack.md).
   index('routes/home.tsx'),
 
+  // A member's own account and WildApricot sign-in (#44). Production routes
+  // /account here too (deploy/docker-compose.yml).
+  route('account', 'routes/account.tsx'),
+
   // Admin (#75). Every page loads its data in the browser from api-v2.
   // Until v1's admin is retired, /admin is shared with it: production routes
   // only these paths here (deploy/docker-compose.yml, and ADMIN_PATHS in

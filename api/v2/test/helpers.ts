@@ -1,6 +1,7 @@
 import { buildApp, type AppOptions } from '../src/app.js';
 import { createEnrollment } from '../src/auth/passkeys.js';
 import { NO_PASSWORD } from '../src/auth/users.js';
+import type { WildApricotClient, WildApricotMember } from '../src/auth/wildapricot.js';
 import { createDatabase } from '../src/db/index.js';
 import { SoftAuthenticator, type Ceremony } from './authenticator.js';
 
@@ -22,8 +23,39 @@ export function testDbConfig() {
 /** SITE_URL for tests; any origin works, the links are built from it. */
 export const TEST_SITE_URL = 'https://status.example.org';
 
+/**
+ * Stands in for WildApricot, which CI can't reach. Set `member` to what the
+ * next sign-in returns, or `error` to make it fail. `codes` records the
+ * codes and redirect URIs it was given.
+ */
+export class FakeWildApricot implements WildApricotClient {
+  member: WildApricotMember | null = null;
+  error: Error | null = null;
+  readonly codes: { code: string; redirectUri: string }[] = [];
+
+  authorizeUrl(state: string, redirectUri: string): string {
+    const url = new URL('https://wa.example.org/sys/login/OAuthLogin');
+    url.search = new URLSearchParams({ client_id: 'test-client', redirect_uri: redirectUri, scope: 'contacts_me', state }).toString();
+    return url.toString();
+  }
+
+  async fetchMember(code: string, redirectUri: string): Promise<WildApricotMember> {
+    this.codes.push({ code, redirectUri });
+    if (this.error !== null) {
+      throw this.error;
+    }
+    if (this.member === null) {
+      throw new Error('FakeWildApricot: no member set');
+    }
+    return this.member;
+  }
+}
+
+/** The fake every testApp() uses; reset it in beforeEach. */
+export const fakeWildApricot = new FakeWildApricot();
+
 export async function testApp(options: Pick<AppOptions, 'gpdataSync'> = {}) {
-  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL, ...options });
+  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL, wildApricot: fakeWildApricot, ...options });
 }
 
 type TestApp = Awaited<ReturnType<typeof testApp>>;
