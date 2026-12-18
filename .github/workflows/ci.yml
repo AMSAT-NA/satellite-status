@@ -564,6 +564,19 @@ jobs:
           docker run -d --name mig -e MARIADB_ROOT_PASSWORD=pw mariadb:12.3
           until docker exec mig mariadb -uroot -ppw -e "SELECT 1" >/dev/null 2>&1; do sleep 1; done
 
+      # DB iteration 1 (docs/agents/db-iterations.md): everything is
+      # utf8mb4 / utf8mb4_uca1400_ai_ci. Migrations before 2026_12_13_1_utf8mb4
+      # ran against utf8mb3 tables and keep their history; every later one,
+      # and db/schema.sql, must not bring utf8mb3 back.
+      - name: No utf8mb3 in db/schema.sql or migrations after utf8mb4
+        run: |
+          files="db/schema.sql $(ls db/migrations/*.sql | grep -v '_rollback\.sql$' | sort | awk '$0 > "db/migrations/2026_12_13_1_utf8mb4.sql"')"
+          if grep -n -i 'utf8mb3\|CHARSET=utf8[^m]\|CHARSET=utf8$\|_general_ci' $files; then
+            echo "::error title=check-charset::utf8mb3 (or a utf8 / *_general_ci alias) found above. Use utf8mb4 / utf8mb4_uca1400_ai_ci (docs/agents/db-iterations.md)."
+            exit 1
+          fi
+          echo "ok: $files"
+
       - name: Load pre-#24 schema + seed, plus sentinel rows
         run: |
           docker exec mig mariadb -uroot -ppw -e "CREATE DATABASE pre; CREATE DATABASE fresh;"
@@ -625,6 +638,13 @@ jobs:
              VALUES ('AO-91','AO-91','ZZ9MIG','Heard','FN31','2026-11-04 14:05:00')"
           got="$(q "SELECT CONCAT_WS(',', day IS NULL, hour IS NULL, period IS NULL, submission_time IS NOT NULL) FROM satellite WHERE callsign='ZZ9MIG'")"
           [ "$got" = "1,1,1,1" ] || { echo "::error title=migration-dry-run::new insert: got '$got', expected '1,1,1,1' (day/hour/period NULL, submission_time set)"; exit 1; }
+          # After the utf8mb4 migration, a 4-byte character round-trips
+          # instead of failing or turning into "?".
+          q "INSERT INTO satellite_name (name, html_element_name, website) VALUES ('ZZ-1 🛰', 'ZZ-1', '')"
+          got="$(q "SELECT HEX(name) FROM satellite_name WHERE html_element_name='ZZ-1'")"
+          [ "$got" = "5A5A2D3120F09F9BB0" ] || { echo "::error title=migration-dry-run::4-byte character: got '$got', expected 5A5A2D3120F09F9BB0"; exit 1; }
+          got="$(q "SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='pre'")"
+          [ "$got" = "utf8mb4_uca1400_ai_ci" ] || { echo "::error title=migration-dry-run::database default collation: got '$got'"; exit 1; }
 
   docker-compose-smoke:
     needs: changes

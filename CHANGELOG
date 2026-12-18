@@ -602,3 +602,23 @@ CHANGE LOG:
     - README: added Look4Sat, OscarWatch, SkyRoof and ArkSignal to the
       "Known API consumers" list, from clients seen in Cloudflare traffic.
       Docs only. (PR #112)
+    - v2 admin groundwork (Issue #75). Decision records: frontend-v2 is
+      one React app (admin and public pages) on React Router's framework
+      mode, chosen over Next.js; how api-v2 signs users in and keeps
+      sessions; the database work for v2 comes in iterations
+      (docs/agents/frontend-v2-stack.md, admin-auth.md, db-iterations.md).
+      (PR #109)
+    - Database iteration 1: every table and the database default move to
+      utf8mb4 (#26 decision 6), so names and comments can hold any
+      character. frontend-v1 orders the status grid's rows the way the new
+      collation does ("AO-7_[U/v]" now sorts before "AO-73"). CI rejects
+      utf8mb3 in the schema or in later migrations. The migration is run by
+      hand on azure193, after a dump. (Issue #26, PR #109)
+    - Database iteration 2 and api-v2 sign-in: the users table gains #75's
+      columns (admin flag, display name, callsign, sign-in times, disabled)
+      and a user_session table; api-v2 adds sign-in, sign-out and "who am
+      I", plus the Users page's admin endpoints (list, add, edit, grant or
+      remove admin, disable, set password), with guards so the last admin
+      can't be locked out. Existing admins sign in with their current
+      passwords. Off in production (ADMIN_ENABLED) until the v2 admin
+      release. No v1 API change. (Issue #75, PR #109)

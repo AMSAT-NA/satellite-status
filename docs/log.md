@@ -1,5 +1,16 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-18
+* **Creation**: Added [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): frontend-v2 is React with React
+  Router 8 in framework mode (on Vite), one app for the admin and public pages; why not Next.js or a plain
+  Vite app; security rules for the frontend server.
+* **Creation**: Added [agents/admin-auth](/agents/admin-auth.md): api-v2 sign-in (ported bcrypt logins),
+  database-backed sessions, the admin guard, CSRF and rate limiting, the `ADMIN_ENABLED` flag.
+* **Creation**: Added [agents/db-iterations](/agents/db-iterations.md): v2's database work in iterations,
+  starting with utf8mb4 and the users table, and the rules for production migrations.
+* **Update**: [agents/api-v1-v2-dividing-line](/agents/api-v1-v2-dividing-line.md): section 4 points to the
+  iterations; the catalog rule applies to the catalog split.
+
 ## 2026-11-07
 * **Update**: [agents/changelog-convention](/agents/changelog-convention.md): CHANGELOG entries are
   dated by **merge date** (UTC), not the date they were written.

@@ -98,6 +98,9 @@ services:
       # no Traefik putting v1 and v2 under one host, so the index's v1 links
       # (on this port) don't resolve; production's do (cd.yml checks).
       SITE_URL: ${SITE_URL:-http://localhost:8082}
+      # Sign-in and /api/v2/admin are on locally (off in production until
+      # the v2 admin release; docs/agents/admin-auth.md).
+      ADMIN_ENABLED: "true"
     depends_on:
       db:
         condition: service_healthy
