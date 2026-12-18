@@ -22,6 +22,8 @@ describe('OpenAPI document', () => {
     expect(doc.openapi).toBe('3.1.0');
     expect(doc.info.version).toBe(API_VERSION);
     expect(Object.keys(doc.paths).sort()).toEqual([
+      '/api/v2/admin/dashboard',
+      '/api/v2/admin/gpdata-sync',
       '/api/v2/admin/users',
       '/api/v2/admin/users/{id}',
       '/api/v2/admin/users/{id}/enrollment',

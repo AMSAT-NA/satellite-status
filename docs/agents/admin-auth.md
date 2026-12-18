@@ -73,7 +73,9 @@ How it works (`api/v2/src/auth/passkeys.ts`, on `@simplewebauthn/server`):
   ```
 
 - **Relying party:** the passkey's site is `SITE_URL`'s host name and the
-  origin must be `SITE_URL` exactly. Locally that's the dev server's
+  origin must be `SITE_URL` exactly. Its display name is
+  "AMSAT - Satellite Status" (Matt, 2026-12-18); a passkey keeps the name
+  it was made with, and many password managers show the host instead. Locally that's the dev server's
   `http://localhost:5173` (`frontend/v2/README.md`). Passkeys made for one
   host don't work on another, so production passkeys belong to
   `status.amsat.org`.

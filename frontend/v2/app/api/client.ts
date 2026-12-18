@@ -37,3 +37,6 @@ export function errorMessage(body: unknown, fallback = 'Something went wrong. Tr
   }
   return fallback;
 }
+
+type GpdataSyncResponse = paths['/api/v2/admin/gpdata-sync']['get']['responses'][200]['content']['application/json'];
+export type GpdataSyncRun = GpdataSyncResponse['data']['runs'][number];

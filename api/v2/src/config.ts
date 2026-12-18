@@ -17,6 +17,18 @@ export interface Config {
     database: string;
   };
   wildApricot: WildApricotConfig;
+  /**
+   * Where "Sync now" runs a gpdata-sync: v1's POST /gpdata-sync.php, over
+   * the internal network, with the shared GPDATA_SYNC_TOKEN. null when
+   * either is unset; the admin endpoint then answers 503.
+   */
+  gpdataSync: GpdataSyncConfig | null;
+}
+
+export interface GpdataSyncConfig {
+  /** v1's internal base URL, e.g. http://api/api/v1 (API_V1_INTERNAL_URL). */
+  apiV1Url: string;
+  token: string;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -74,6 +86,29 @@ function port(value: string | undefined, fallback: number, name: string): number
   return parsed;
 }
 
+/**
+ * API_V1_INTERNAL_URL + GPDATA_SYNC_TOKEN, both or neither. The sync itself
+ * stays in v1 (api/v1/lib/gpdata_sync.php), which also runs it daily, so
+ * there is one implementation (docs/agents/gpdata-sync.md).
+ */
+function gpdataSync(env: NodeJS.ProcessEnv): GpdataSyncConfig | null {
+  const rawUrl = env['API_V1_INTERNAL_URL']?.trim() ?? '';
+  const token = env['GPDATA_SYNC_TOKEN']?.trim() ?? '';
+  if (rawUrl === '' || token === '') {
+    return null;
+  }
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new Error(`API_V1_INTERNAL_URL must be a URL like http://api/api/v1, got "${rawUrl}".`);
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new Error(`API_V1_INTERNAL_URL must be http(s), got "${rawUrl}".`);
+  }
+  return { apiV1Url: url.href.replace(/\/+$/, ''), token };
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: port(env['PORT'], 3000, 'PORT'),
@@ -91,5 +126,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       clientId: required(env, 'WILDAPRICOT_CLIENT_ID'),
       clientSecret: required(env, 'WILDAPRICOT_CLIENT_SECRET'),
     },
+    gpdataSync: gpdataSync(env),
   };
 }

@@ -19,19 +19,22 @@ export function handleAuthFailure(response: Response, request: Request): void {
  * The v2 admin's sections under /admin. Production routes only these to
  * frontend-v2; the rest of /admin is still v1's admin (deploy/docker-compose.yml).
  */
-export const ADMIN_PATHS = ['users'] as const;
+export const ADMIN_PATHS = ['dashboard', 'gpdata-sync', 'users'] as const;
 
-/** Where the v2 admin starts: its first section. */
-export const ADMIN_HOME = '/admin/users';
+/** Where the v2 admin starts. (Not /admin itself, which is v1's until v1's admin is retired.) */
+export const ADMIN_HOME = '/admin/dashboard';
 
-/** v1's admin (satellites), a separate app until it's replaced. */
-export const V1_ADMIN = '/admin/';
+/**
+ * v1's admin satellite pages, a separate app until they're replaced. Without
+ * a v1 sign-in it sends you to v1's login first.
+ */
+export const V1_ADMIN = '/admin/manage_satellites.php';
 
 const NEXT_PATTERN = new RegExp(`^/admin/(${ADMIN_PATHS.join('|')})(/|\\?|$)`);
 
 /**
  * Where to go after signing in: the page that sent the user to sign in, if
- * it's one of the v2 admin's pages, else the Users page. Anything else
+ * it's one of the v2 admin's pages, else the dashboard. Anything else
  * (another site, "//evil.example", v1's pages) is ignored, so the link can't
  * be used to send someone elsewhere.
  */

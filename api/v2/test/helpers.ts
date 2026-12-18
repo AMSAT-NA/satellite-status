@@ -1,4 +1,4 @@
-import { buildApp } from '../src/app.js';
+import { buildApp, type AppOptions } from '../src/app.js';
 import { createEnrollment } from '../src/auth/passkeys.js';
 import { NO_PASSWORD } from '../src/auth/users.js';
 import type { WildApricotClient, WildApricotMember } from '../src/auth/wildapricot.js';
@@ -54,8 +54,8 @@ export class FakeWildApricot implements WildApricotClient {
 /** The fake every testApp() uses; reset it in beforeEach. */
 export const fakeWildApricot = new FakeWildApricot();
 
-export async function testApp() {
-  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL, wildApricot: fakeWildApricot });
+export async function testApp(options: Pick<AppOptions, 'gpdataSync'> = {}) {
+  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL, wildApricot: fakeWildApricot, ...options });
 }
 
 type TestApp = Awaited<ReturnType<typeof testApp>>;

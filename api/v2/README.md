@@ -22,7 +22,9 @@ curl http://localhost:8082/api/          # the /api versions index (#38)
 | `/api/v2/health` | API and database status |
 | `/api/v2/docs` | Swagger UI; the OpenAPI document is `/api/v2/docs/json` |
 | `/api/v2/auth/passkey/*`, `/enrollment/*`, `/sign-out`, `/me` | Passkey sign-in, enrollment links, sessions (cookie `amsat_session`). No passwords. |
+| `/api/v2/admin/dashboard` | The admin dashboard's counts and last gpdata-sync run. Admins only |
 | `/api/v2/admin/users` | The Users page's endpoints: list, add, edit, sign-in links, passkeys. Admins only |
+| `/api/v2/admin/gpdata-sync` | Recent gpdata-sync runs (GET) and Sync now (POST, runs v1's sync; `docs/agents/gpdata-sync.md`). Admins only |
 
 Sign-in, sessions and the admin guard: [`docs/agents/admin-auth.md`](../../docs/agents/admin-auth.md).
 

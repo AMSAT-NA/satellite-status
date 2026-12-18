@@ -8,6 +8,7 @@ const app = await buildApp({
   db: createDatabase(config.db),
   siteUrl: config.siteUrl,
   wildApricot: wildApricotClient(config.wildApricot),
+  gpdataSync: config.gpdataSync,
   logger: true,
 });
 

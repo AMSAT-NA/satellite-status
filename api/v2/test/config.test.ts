@@ -58,3 +58,25 @@ describe('WILDAPRICOT_*', () => {
     expect(() => loadConfig({ ...withSite, WILDAPRICOT_ACCOUNT_ID: '12a' })).toThrow(/WILDAPRICOT_ACCOUNT_ID must be/);
   });
 });
+
+describe('gpdata-sync (Sync now)', () => {
+  const site = { ...base, SITE_URL: 'https://status.amsat.org' };
+
+  it('is off unless both API_V1_INTERNAL_URL and GPDATA_SYNC_TOKEN are set', () => {
+    expect(loadConfig(site).gpdataSync).toBeNull();
+    expect(loadConfig({ ...site, GPDATA_SYNC_TOKEN: 't' }).gpdataSync).toBeNull();
+    expect(loadConfig({ ...site, API_V1_INTERNAL_URL: 'http://api/api/v1' }).gpdataSync).toBeNull();
+  });
+
+  it('reads both, dropping a trailing slash', () => {
+    expect(loadConfig({ ...site, API_V1_INTERNAL_URL: 'http://api/api/v1/', GPDATA_SYNC_TOKEN: ' t ' }).gpdataSync).toEqual({
+      apiV1Url: 'http://api/api/v1',
+      token: 't',
+    });
+  });
+
+  it('rejects a URL that is not http(s)', () => {
+    expect(() => loadConfig({ ...site, API_V1_INTERNAL_URL: 'api/v1', GPDATA_SYNC_TOKEN: 't' })).toThrow(/API_V1_INTERNAL_URL/);
+    expect(() => loadConfig({ ...site, API_V1_INTERNAL_URL: 'file:///etc', GPDATA_SYNC_TOKEN: 't' })).toThrow(/API_V1_INTERNAL_URL/);
+  });
+});

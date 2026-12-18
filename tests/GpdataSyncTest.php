@@ -21,7 +21,7 @@ require_once __DIR__ . '/../api/v1/lib/gpdata_sync.php';
  *  - one run at a time
  *  - every run recorded
  * Plus the three entry points: the token-protected endpoint, the scheduled
- * CLI job, and the admin "Sync now" button; and norad_cat_id in
+ * CLI job, and the v2 admin's Sync now (through api-v2); and norad_cat_id in
  * catalog.php / reports.php.
  *
  * The library tests call gpdata_sync() directly against the test DB with
@@ -358,54 +358,28 @@ final class GpdataSyncTest extends TestCase
         }
     }
 
-    // ── Admin "Sync now" ───────────────────────────────────────────────
+    // ── Admin: Sync now moved to the v2 admin ──────────────────────────
 
-    public function testAdminSyncNowRunsSyncAndShowsResult(): void
+    /**
+     * Sync now is on the v2 admin's GP data sync page (api-v2 calls the
+     * endpoint above with the token). v1's dashboard links there, and its
+     * own Sync now page is gone.
+     */
+    public function testV1DashboardLinksToTheV2SyncPage(): void
     {
         $client = $this->login();
         $dashboard = (string) $client->get('/admin/dashboard.php')->getBody();
-        $this->assertStringContainsString('Sync now', $dashboard);
-        $this->assertStringContainsString('Last run:', $dashboard);
-        $this->assertMatchesRegularExpression('/name="csrf_token" value="([0-9a-f]{64})"/', $dashboard);
-        preg_match('/name="csrf_token" value="([0-9a-f]{64})"/', $dashboard, $m);
-
-        $resp = $client->post('/admin/gpdata_sync.php', [
-            'form_params' => ['csrf_token' => $m[1]],
-            'allow_redirects' => false,
-        ]);
-
-        $this->assertSame(302, $resp->getStatusCode());
-        $this->assertSame(25544, $this->noradOf('ISS'));
-        $this->assertSame(1, $this->countRows('gpdata_sync_run', "trigger_source = 'manual' AND status = 'ok'"));
-
-        $after = (string) $client->get('/admin/dashboard.php')->getBody();
-        $this->assertStringContainsString('Sync ok', $after);
-        $this->assertStringContainsString('3 spacecraft matched', $after);
-
-        $manage = (string) $client->get('/admin/manage_satellites.php')->getBody();
-        $this->assertStringContainsString('<td>25544</td>', $manage);
+        $this->assertStringContainsString('/admin/gpdata-sync"', $dashboard);
+        $this->assertStringNotContainsString('gpdata_sync.php', $dashboard);
+        $this->assertStringNotContainsString('Sync now</button>', $dashboard);
     }
 
-    public function testAdminSyncNowRequiresCsrfToken(): void
+    public function testV1SyncNowPageIsGone(): void
     {
         $client = $this->login();
-        $client->get('/admin/dashboard.php');
+        $resp = $client->post('/admin/gpdata_sync.php', ['allow_redirects' => false, 'http_errors' => false]);
 
-        $resp = $client->post('/admin/gpdata_sync.php', [
-            'form_params' => ['csrf_token' => str_repeat('0', 64)],
-            'allow_redirects' => false,
-        ]);
-
-        $this->assertSame(302, $resp->getStatusCode());
-        $this->assertSame(0, $this->countRows('gpdata_sync_run', '1=1'));
-    }
-
-    public function testAdminSyncNowRequiresLogin(): void
-    {
-        $resp = $this->newGuestClient()->post('/admin/gpdata_sync.php', ['allow_redirects' => false]);
-
-        $this->assertSame(302, $resp->getStatusCode());
-        $this->assertStringContainsString('/admin/index.php', $resp->getHeaderLine('Location'));
+        $this->assertSame(404, $resp->getStatusCode());
         $this->assertSame(0, $this->countRows('gpdata_sync_run', '1=1'));
     }
 

@@ -79,7 +79,7 @@ if ($row === null) {
             <td style="vertical-align:top">NORAD ID</td>
             <td>
               <?php echo $row["norad_cat_id"] === null ? 'Not known yet' : (int) $row["norad_cat_id"]; ?>
-              <p>Read-only: set from the AMSAT GP feed by gpdata-sync (dashboard &rarr; Sync now).</p>
+              <p>Read-only: set from the AMSAT GP feed by gpdata-sync (Sync now is on the new admin's <a href="<?php echo htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8'); ?>/admin/gpdata-sync">GP data sync</a> page).</p>
             </td>
           </tr>
 

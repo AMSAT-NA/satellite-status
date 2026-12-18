@@ -15,4 +15,5 @@ from reading the code or git history alone.
 * [frontend-v2-stack.md](frontend-v2-stack.md) - What frontend-v2 is built with (React Router 8 framework mode on Vite, TypeScript), why not Next.js, its security rules, where it's served, and how it shares /admin with v1's admin
 * [admin-auth.md](admin-auth.md) - api-v2 passkey sign-in, enrollment links and break-glass, sessions, admin guard, CSRF and rate limits; the users table changes
 * [wildapricot-auth.md](wildapricot-auth.md) - Member sign-in with WildApricot (launch.amsat.org): the flow, who may sign in, what's stored, why it never opens the admin, the app registration and config
+* [gpdata-sync.md](gpdata-sync.md) - The v2 admin's Sync now: api-v2 runs v1's gpdata-sync over the internal network, so the sync has one implementation
 * [db-iterations.md](db-iterations.md) - The order of v2's database migrations (utf8mb4, users, passkeys, then the #26 catalog split) and the rules every production migration follows
