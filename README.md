@@ -35,7 +35,7 @@ The app is configured entirely via environment variables — there is no config 
 
 | Variable | Description |
 |---|---|
-| `SITE_URL` | Public base URL of the deployed site, scheme + host, no trailing slash (e.g. `https://status.amsat.org`). Set to the **same value** for both the `frontend` and `api` containers in production — both are reached through the same host, and the API derives its own base URL (`$SITE_URL/api/v1`) from it. Local Docker dev is the one exception: see [Local Docker](#local-docker) below for why frontend and API use different `SITE_URL` values there. |
+| `SITE_URL` | Public base URL of the deployed site, scheme + host, no trailing slash (e.g. `https://status.amsat.org`). Set to the **same value** for both the `frontend` and `api` containers in production — both are reached through the same host, and the API derives its own base URL (`$SITE_URL/api/v1`) from it. Apache in both containers also builds its own redirects from it (e.g. `/api/v1` → `$SITE_URL/api/v1/`), so they keep `https` behind Traefik. Local Docker dev is the one exception: see [Local Docker](#local-docker) below for why frontend and API use different `SITE_URL` values there. |
 | `MYSQL_HOST` | Database hostname |
 | `MYSQL_USER` | Database username |
 | `MYSQL_PASSWORD` | Database password |
@@ -124,6 +124,19 @@ The public API lives under `/api/v1` and is documented at `/api/v1/overview.php`
 Public Swagger documentation is available at `/api/v1/docs.php`.
 
 **Building on the API?** Read the [usage guidelines](https://status.amsat.org/api/v1/overview.php#usage) first: identify your client with a descriptive `User-Agent`, poll no more often than every 5 minutes, and submit only real observations made by the operator whose callsign the report carries (apps submitting on their users' behalf are welcome). Report data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with attribution.
+
+### Known API consumers
+Projects known to use the API. Building something on it? Open an issue or PR, or email IT@amsat.org, to be listed (or removed).
+
+| Project | Website | Developer |
+|---|---|---|
+| Ionaut | [App Store](https://apps.apple.com/app/id6791164341) | Reiner Klohn, A65RW |
+| QSL Shack | [qslshack.com](https://qslshack.com) | Jon, KN4DZD |
+| Ham Satting | [unixeer.com](https://unixeer.com) | Unixeer |
+| Look4Sat | [GitHub](https://github.com/rt-bishop/Look4Sat) | Arty Bishop |
+| OscarWatch | [GitHub](https://github.com/magicbug/OscarWatch-Tracker) | Peter Goodhall |
+| SkyRoof | [ve3nea.github.io/SkyRoof](https://ve3nea.github.io/SkyRoof) | Alex Shovkoplyas, VE3NEA |
+| ArkSignal | [arksignal.net](https://arksignal.net) | ArkSignal |
 
 Available API surfaces:
 - `GET /api/v1/catalog.php` lists satellites with links and optional report statistics.

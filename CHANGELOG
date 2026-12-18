@@ -588,8 +588,20 @@ CHANGE LOG:
       ignored, so the production database stays on 12.3 LTS (supported
       until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
       upgrade with a backup. No app change. (PR #106)
+    - A link to a folder without its trailing slash, such as /api/v1 or
+      /admin, no longer redirects through plain http://. TLS ends at
+      Traefik, so Apache built those redirects as http://; both PHP images
+      now take the address from SITE_URL, and the smoke test checks it.
+      (Issue #110, PR #111)
+    - README: added a "Known API consumers" list (Ionaut, QSL Shack,
+      Ham Satting). User-Agent strings are deliberately not published
+      there, so the list can't be used to impersonate an approved client.
+      Docs only. (PR #100)
 
 2026-12-18:
+    - README: added Look4Sat, OscarWatch, SkyRoof and ArkSignal to the
+      "Known API consumers" list, from clients seen in Cloudflare traffic.
+      Docs only. (PR #112)
     - v2 admin groundwork (Issue #75). Decision records: frontend-v2 is
       one React app (admin and public pages) on React Router's framework
       mode, chosen over Next.js; how api-v2 signs users in and keeps
