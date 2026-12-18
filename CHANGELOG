@@ -647,7 +647,6 @@ CHANGE LOG:
       rest of /admin, the satellite pages, stays on v1's admin until
       each part is replaced; the two link to each other. Deploy checks
       that both answer on their own paths. (Issue #75, PR #118)
-TBD:
     - The v2 admin gets its dashboard (/admin/dashboard: report, catalog
       and user counts, the last GP data sync) and a GP data sync page
       (/admin/gpdata-sync: Sync now, the last run in full, recent runs).
