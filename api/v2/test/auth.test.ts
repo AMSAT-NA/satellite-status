@@ -48,7 +48,7 @@ describe('/api/v2/auth', () => {
       const { user, options } = opened.json().data;
       expect(user).toEqual({ username: 'admin', display_name: null });
       expect(options).toMatchObject({
-        rp: { id: TEST_RP_ID, name: 'AMSAT Satellite Status' },
+        rp: { id: TEST_RP_ID, name: 'AMSAT - Satellite Status' },
         user: { name: 'admin' },
         attestation: 'none',
         authenticatorSelection: { residentKey: 'required', userVerification: 'required' },

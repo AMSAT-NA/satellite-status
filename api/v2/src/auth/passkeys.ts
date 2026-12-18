@@ -35,7 +35,7 @@ export interface RelyingParty {
 
 export function relyingParty(siteUrl: string): RelyingParty {
   const url = new URL(siteUrl);
-  return { id: url.hostname, name: 'AMSAT Satellite Status', origin: url.origin };
+  return { id: url.hostname, name: 'AMSAT - Satellite Status', origin: url.origin };
 }
 
 /** How long a challenge stays usable: the time to pick and unlock a passkey. */

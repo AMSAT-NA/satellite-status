@@ -219,8 +219,8 @@ jobs:
       - name: GPDATA_FEED_URL is set and serves a valid GP feed
         run: php tools/check-gpdata-feed.php
 
-      # The token for POST /api/v1/gpdata-sync.php and the admin "Sync now"
-      # button (repository secret, written to .env by CD). Without it the
+      # The token for POST /api/v1/gpdata-sync.php, which the v2 admin's Sync
+      # now calls through api-v2 (repository secret, written to .env by CD). Without it the
       # daily sync still runs, but on-demand sync returns 503 -- most likely
       # discovered mid-launch, so check it here. Only its presence and
       # length are checked; the value is never printed (and GitHub masks it).
@@ -300,8 +300,8 @@ jobs:
       TEST_DB_USER: satstatus
       TEST_DB_PASS: satstatus
       TEST_DB_NAME: satstatus
-      # Issue #25: the gpdata-sync endpoint and admin "Sync now" button are
-      # enabled with this token in tests. GPDATA_FEED_URL is set when the
+      # Issue #25: the gpdata-sync endpoint is enabled with this token in
+      # tests. GPDATA_FEED_URL is set when the
       # dev server starts (it needs the container's absolute workspace path).
       GPDATA_SYNC_TOKEN: test-sync-token
     steps:

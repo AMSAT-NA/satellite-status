@@ -682,6 +682,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin dashboard */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                catalog: {
+                                    /** @description Catalog rows (one per spacecraft and mode, until the #26 split). */
+                                    entries: number;
+                                    /** @description Catalog rows gpdata-sync has no NORAD ID for yet. */
+                                    without_norad_id: number;
+                                };
+                                /** @description By observation time. */
+                                reports: {
+                                    last_24_hours: number;
+                                    last_7_days: number;
+                                    /** @description Distinct callsigns. */
+                                    reporters_last_7_days: number;
+                                };
+                                users: {
+                                    enabled: number;
+                                    /** @description Enabled admins. */
+                                    admins: number;
+                                };
+                                last_gpdata_sync: {
+                                    id: number;
+                                    /** @description scheduled: the daily run. manual: someone pressed Sync now. */
+                                    trigger: "scheduled" | "manual";
+                                    /** @description ok: synced. aborted: the feed could not be used, nothing written (reason says why). error: a database error, nothing written. running: still going, or it died without finishing. */
+                                    status: "running" | "ok" | "aborted" | "error";
+                                    /** Format: date-time */
+                                    started_at: string;
+                                    finished_at: string | null;
+                                    feed_records: number | null;
+                                    /** @description Catalog spacecraft matched to the feed with an ID. */
+                                    matched: number | null;
+                                    /** @description NORAD IDs this run set or corrected. */
+                                    changed: {
+                                        spacecraft: string;
+                                        from: number | null;
+                                        to: number;
+                                    }[];
+                                    /** @description Catalog spacecraft with no match in the feed; their IDs were kept. Add them to the feed upstream. */
+                                    not_in_feed: string[];
+                                    /** @description In the feed, but without a NORAD ID yet. */
+                                    in_feed_without_id: string[];
+                                    /** @description Names that matched several feed entries with different IDs; skipped, never guessed. */
+                                    ambiguous: {
+                                        spacecraft: string;
+                                        feed: string[];
+                                    }[];
+                                    /** @description Why an aborted or error run stopped. */
+                                    reason: string | null;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/admin/users": {
         parameters: {
             query?: never;
@@ -1328,6 +1447,244 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/admin/gpdata-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent gpdata-sync runs */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @description The last 10 runs, newest first. */
+                                runs: {
+                                    id: number;
+                                    /** @description scheduled: the daily run. manual: someone pressed Sync now. */
+                                    trigger: "scheduled" | "manual";
+                                    /** @description ok: synced. aborted: the feed could not be used, nothing written (reason says why). error: a database error, nothing written. running: still going, or it died without finishing. */
+                                    status: "running" | "ok" | "aborted" | "error";
+                                    /** Format: date-time */
+                                    started_at: string;
+                                    finished_at: string | null;
+                                    feed_records: number | null;
+                                    /** @description Catalog spacecraft matched to the feed with an ID. */
+                                    matched: number | null;
+                                    /** @description NORAD IDs this run set or corrected. */
+                                    changed: {
+                                        spacecraft: string;
+                                        from: number | null;
+                                        to: number;
+                                    }[];
+                                    /** @description Catalog spacecraft with no match in the feed; their IDs were kept. Add them to the feed upstream. */
+                                    not_in_feed: string[];
+                                    /** @description In the feed, but without a NORAD ID yet. */
+                                    in_feed_without_id: string[];
+                                    /** @description Names that matched several feed entries with different IDs; skipped, never guessed. */
+                                    ambiguous: {
+                                        spacecraft: string;
+                                        feed: string[];
+                                    }[];
+                                    /** @description Why an aborted or error run stopped. */
+                                    reason: string | null;
+                                }[];
+                                /** @description false when this server has no API_V1_INTERNAL_URL or GPDATA_SYNC_TOKEN, so POST answers 503. */
+                                sync_now_available: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Run a gpdata-sync now
+         * @description Runs a sync and waits for it (up to 90 seconds). The daily run does the same; use this to pick up new NORAD IDs sooner, e.g. during a launch. 200 means a run was recorded: its status says whether it synced (ok) or stopped (aborted, error) and why.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: number;
+                                /** @description scheduled: the daily run. manual: someone pressed Sync now. */
+                                trigger: "scheduled" | "manual";
+                                /** @description ok: synced. aborted: the feed could not be used, nothing written (reason says why). error: a database error, nothing written. running: still going, or it died without finishing. */
+                                status: "running" | "ok" | "aborted" | "error";
+                                /** Format: date-time */
+                                started_at: string;
+                                finished_at: string | null;
+                                feed_records: number | null;
+                                /** @description Catalog spacecraft matched to the feed with an ID. */
+                                matched: number | null;
+                                /** @description NORAD IDs this run set or corrected. */
+                                changed: {
+                                    spacecraft: string;
+                                    from: number | null;
+                                    to: number;
+                                }[];
+                                /** @description Catalog spacecraft with no match in the feed; their IDs were kept. Add them to the feed upstream. */
+                                not_in_feed: string[];
+                                /** @description In the feed, but without a NORAD ID yet. */
+                                in_feed_without_id: string[];
+                                /** @description Names that matched several feed entries with different IDs; skipped, never guessed. */
+                                ambiguous: {
+                                    spacecraft: string;
+                                    feed: string[];
+                                }[];
+                                /** @description Why an aborted or error run stopped. */
+                                reason: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @description Stable, machine-readable code, e.g. not_signed_in. */
+                                code: string;
+                                /** @description Human-readable explanation. */
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;

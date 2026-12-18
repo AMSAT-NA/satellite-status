@@ -1,4 +1,4 @@
-import { buildApp } from '../src/app.js';
+import { buildApp, type AppOptions } from '../src/app.js';
 import { createEnrollment } from '../src/auth/passkeys.js';
 import { NO_PASSWORD } from '../src/auth/users.js';
 import { createDatabase } from '../src/db/index.js';
@@ -22,8 +22,8 @@ export function testDbConfig() {
 /** SITE_URL for tests; any origin works, the links are built from it. */
 export const TEST_SITE_URL = 'https://status.example.org';
 
-export async function testApp() {
-  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL });
+export async function testApp(options: Pick<AppOptions, 'gpdataSync'> = {}) {
+  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL, ...options });
 }
 
 type TestApp = Awaited<ReturnType<typeof testApp>>;
