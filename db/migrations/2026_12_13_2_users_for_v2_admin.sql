@@ -8,9 +8,9 @@
 --   2. user_session: api-v2's sign-in sessions (SHA-256 of the token only).
 --
 -- Run manually against the production database on azure193, after
--- 2026_12_13_1_utf8mb4.sql. Safe before or after the PR that ships it merges:
--- v1 ignores the new columns, and api-v2's sign-in routes stay off until
--- ADMIN_ENABLED=true. TAKE A DUMP FIRST (no automatic backups). From
+-- 2026_12_13_1_utf8mb4.sql, and BEFORE the frontend-v2 scaffold PR merges
+-- (it turns api-v2's sign-in routes on unconditionally). v1 ignores the new
+-- columns. TAKE A DUMP FIRST (no automatic backups). From
 -- /opt/services/satellite-status:
 --
 --   docker compose exec -T db sh -c 'mariadb-dump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction "$MYSQL_DATABASE"' \

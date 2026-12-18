@@ -12,8 +12,10 @@ const UserResponse = Type.Object({ data: User }, { additionalProperties: false }
 const UserListResponse = Type.Object({ data: Type.Array(User) }, { additionalProperties: false });
 const IdParams = Type.Object({ id: Type.Integer({ minimum: 1 }) });
 
+// Length is checked by passwordProblem(), which explains the rule in plain
+// words, so the schema only requires a non-empty string.
 const Password = Type.String({
-  minLength: MIN_PASSWORD_LENGTH,
+  minLength: 1,
   description: `At least ${MIN_PASSWORD_LENGTH} characters, at most ${MAX_PASSWORD_BYTES} bytes.`,
 });
 const Email = Type.String({ format: 'email', maxLength: 255 });

@@ -11,7 +11,7 @@ describe('/api/v2/admin/users', () => {
   let admin: { cookie: string };
 
   beforeAll(async () => {
-    app = await testApp({ adminEnabled: true });
+    app = await testApp();
   });
 
   afterAll(async () => {
@@ -110,7 +110,7 @@ describe('/api/v2/admin/users', () => {
     });
 
     it.each([
-      [{ password: 'short' }, 'invalid_request'],
+      [{ password: 'short' }, 'invalid_password'],
       [{ password: 'é'.repeat(40) }, 'invalid_password'],
       [{ email: 'not-an-email' }, 'invalid_request'],
       [{ username: 'has space' }, 'invalid_request'],

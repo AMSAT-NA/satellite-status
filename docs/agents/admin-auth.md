@@ -65,10 +65,11 @@ admins"). The columns #75 lists are added to today's table in
 - Unknown body fields are rejected (400), not silently dropped, so a typo
   like `isAdmin` can't look like a successful change. This is set for all
   of api-v2 (`removeAdditional: false`).
-- **`ADMIN_ENABLED=true` turns the sign-in and admin routes on.** It is
-  off in production until the v2 admin release, so these endpoints can
-  merge and deploy before the migrations they need have been run on
-  azure193 (`db-iterations.md`). CI and local `docker compose` turn it on.
+- **No feature flag.** The sign-in and admin routes are always on. They
+  were behind an `ADMIN_ENABLED` flag while the users migration was
+  pending; it was removed (Matt, 2026-12-18) so no switch is left lying
+  around. The PR that removed it merged only after
+  `2026_12_13_2_users_for_v2_admin.sql` had run in production.
 
 ## CSRF and password guessing
 

@@ -10,7 +10,7 @@ export interface AdminRoutesOptions {
 /**
  * /api/v2/admin: everything here needs a signed-in, enabled admin, and
  * state-changing requests must come from our own origin
- * (docs/agents/admin-auth.md). Registered only when ADMIN_ENABLED is on.
+ * (docs/agents/admin-auth.md).
  */
 export const adminRoutes: FastifyPluginAsyncTypebox<AdminRoutesOptions> = async (app, options) => {
   app.addHook('onRequest', requireSameOrigin(options.siteUrl));

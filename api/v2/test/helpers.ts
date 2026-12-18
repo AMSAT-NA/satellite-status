@@ -19,8 +19,8 @@ export function testDbConfig() {
 /** SITE_URL for tests; any origin works, the links are built from it. */
 export const TEST_SITE_URL = 'https://status.example.org';
 
-export async function testApp(options: { adminEnabled?: boolean } = {}) {
-  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL, ...options });
+export async function testApp() {
+  return buildApp({ db: createDatabase(testDbConfig()), siteUrl: TEST_SITE_URL });
 }
 
 type TestApp = Awaited<ReturnType<typeof testApp>>;

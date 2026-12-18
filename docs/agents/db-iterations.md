@@ -40,10 +40,11 @@ how). There are no automatic backups of the production database
 
 1. **Take a dump first** and copy it off the server:
    `docker compose exec -T db sh -c 'mariadb-dump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction "$MYSQL_DATABASE"' > pre-<migration>.sql`
-2. **Safe before or after the code merges.** A migration must not break
-   the code that's running when it's applied, or the code that ships
-   with it. New code that needs it stays behind a flag (`ADMIN_ENABLED`,
-   `admin-auth.md`) until it has run.
+2. **Run before the code that needs it merges.** A migration must not
+   break the code that's running when it's applied. Code that needs a
+   migration merges only after it has run in production; say so in the
+   PR. No feature flags for this: Matt prefers not to leave switches
+   lying around (2026-12-18).
 3. **Every migration has a rollback file** (`*_rollback.sql`).
 4. **CI proves it:** `migration-dry-run` runs every forward migration in
    order on the production MariaDB version and checks the result matches

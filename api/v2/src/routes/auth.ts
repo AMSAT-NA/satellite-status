@@ -32,7 +32,7 @@ export const SIGN_IN_LIMIT_PER_MINUTE = 10;
 
 /**
  * /api/v2/auth: sign-in, sign-out and the signed-in user
- * (docs/agents/admin-auth.md). Registered only when ADMIN_ENABLED is on.
+ * (docs/agents/admin-auth.md).
  */
 export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (app, options) => {
   const secure = options.siteUrl.startsWith('https://');

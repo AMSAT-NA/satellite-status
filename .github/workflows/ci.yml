@@ -18,8 +18,8 @@ jobs:
   #   frontend/v1  -> frontend-v1 tests
   #   api/v1       -> api-v1 tests AND frontend-v1 tests (the frontend
   #                   reads through the v1 API)
-  #   api/v2       -> api-v2 (and frontend-v2 once it has a job)
-  #   frontend/v2  -> frontend-v2 (placeholder; no job yet)
+  #   api/v2       -> api-v2 and frontend-v2
+  #   frontend/v2  -> frontend-v2
   #   db/          -> both APIs, frontend-v1 (its admin pages still read
   #                   the database directly) and the migration dry run.
   #                   frontend-v2 talks only to the API, so db/ skips it.
@@ -460,6 +460,41 @@ jobs:
       - name: Test
         run: npm test
 
+  # frontend-v2 (React Router; docs/agents/frontend-v2-stack.md). Runs when
+  # frontend/v2 or api/v2 changes: its API types come from api-v2's
+  # committed OpenAPI document (api/v2/openapi.json).
+  frontend-v2:
+    needs: changes
+    if: needs.changes.outputs.frontend-v2 == 'true'
+    runs-on: ubuntu-latest
+    container: node:26-bookworm-slim
+    defaults:
+      run:
+        working-directory: frontend/v2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: API types match api-v2's openapi.json
+        run: |
+          cp app/api/schema.d.ts /tmp/schema.committed.d.ts
+          npm run api:types
+          if ! diff -u /tmp/schema.committed.d.ts app/api/schema.d.ts; then
+            echo "::error title=frontend-v2::app/api/schema.d.ts is out of date with api/v2/openapi.json. Run npm run api:types in frontend/v2 (after npm run openapi in api/v2) and commit the result."
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
   # Runs in the deploy PHP version's official image (it used to run in the
   # Playwright image with Ubuntu's PHP 8.3 while production ran 8.5). Node
   # and Chromium are installed here instead.
@@ -688,6 +723,12 @@ jobs:
           BODY=$(curl -sf http://localhost:8082/api/v2/health)
           echo "$BODY"
           echo "$BODY" | jq -e '.status == "ok" and .database == "ok"'
+
+      - name: Smoke-test frontend-v2 (built image serves the admin sign-in page)
+        run: |
+          curl -sf -D /tmp/fe2-headers http://localhost:8083/admin/sign-in -o /tmp/fe2.html
+          grep -q '<h1>Sign in</h1>' /tmp/fe2.html
+          grep -qi '^x-frame-options: DENY' /tmp/fe2-headers
 
       - name: Smoke-test API data endpoint (schema seeded)
         run: |

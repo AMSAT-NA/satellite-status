@@ -23,17 +23,3 @@ describe('SITE_URL', () => {
     });
   }
 });
-
-describe('ADMIN_ENABLED', () => {
-  const withSite = { ...base, SITE_URL: 'https://status.amsat.org' };
-
-  it('is off unless set to true', () => {
-    expect(loadConfig(withSite).adminEnabled).toBe(false);
-    expect(loadConfig({ ...withSite, ADMIN_ENABLED: 'false' }).adminEnabled).toBe(false);
-    expect(loadConfig({ ...withSite, ADMIN_ENABLED: 'true' }).adminEnabled).toBe(true);
-  });
-
-  it('rejects anything but true or false', () => {
-    expect(() => loadConfig({ ...withSite, ADMIN_ENABLED: 'yes' })).toThrow(/ADMIN_ENABLED must be true or false/);
-  });
-});

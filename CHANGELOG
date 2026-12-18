@@ -622,3 +622,14 @@ CHANGE LOG:
       can't be locked out. Existing admins sign in with their current
       passwords. Off in production (ADMIN_ENABLED) until the v2 admin
       release. No v1 API change. (Issue #75, PR #109)
+
+TBD:
+    - frontend-v2 starts: the React Router app in frontend/v2 with the
+      admin sign-in page and the Users pages (list, add, edit details,
+      grant or remove admin, disable, set a password), on api-v2. Its API
+      types are generated from api-v2's OpenAPI document, now committed as
+      api/v2/openapi.json. CI builds and tests it; it isn't deployed yet.
+      (Issue #75)
+    - api-v2's sign-in and admin endpoints are always on: the
+      ADMIN_ENABLED flag is removed. Merged after the users migration ran
+      in production. A too-short password now gets a plain-language error.

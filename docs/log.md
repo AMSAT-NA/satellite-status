@@ -1,5 +1,14 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-18 (frontend-v2 scaffold)
+* **Update**: [agents/admin-auth](/agents/admin-auth.md): the `ADMIN_ENABLED` flag is removed; sign-in and
+  admin routes are always on (the removing PR merges after the users migration ran).
+* **Update**: [agents/db-iterations](/agents/db-iterations.md): code that needs a migration merges after it
+  has run in production, instead of hiding behind a flag.
+* **Update**: [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): security headers, how the API types
+  are generated from `api/v2/openapi.json`, local development.
+* **Update**: [agents/ci-pipeline](/agents/ci-pipeline.md): the `frontend-v2` job.
+
 ## 2026-12-18
 * **Creation**: Added [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): frontend-v2 is React with React
   Router 8 in framework mode (on Vite), one app for the admin and public pages; why not Next.js or a plain

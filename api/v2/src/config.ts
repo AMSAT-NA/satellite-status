@@ -6,11 +6,6 @@ export interface Config {
   port: number;
   /** Public base URL, scheme + host, no trailing slash, like v1's SITE_URL. */
   siteUrl: string;
-  /**
-   * ADMIN_ENABLED=true turns on sign-in and /api/v2/admin. Off in
-   * production until the v2 admin release (docs/agents/admin-auth.md).
-   */
-  adminEnabled: boolean;
   db: {
     host: string;
     port: number;
@@ -53,21 +48,10 @@ function port(value: string | undefined, fallback: number, name: string): number
   return parsed;
 }
 
-function flag(value: string | undefined, name: string): boolean {
-  if (value === undefined || value === '' || value === 'false') {
-    return false;
-  }
-  if (value === 'true') {
-    return true;
-  }
-  throw new Error(`${name} must be true or false, got "${value}".`);
-}
-
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: port(env['PORT'], 3000, 'PORT'),
     siteUrl: siteUrl(required(env, 'SITE_URL')),
-    adminEnabled: flag(env['ADMIN_ENABLED'], 'ADMIN_ENABLED'),
     db: {
       host: required(env, 'MYSQL_HOST'),
       port: port(env['MYSQL_PORT'], 3306, 'MYSQL_PORT'),

@@ -6,21 +6,11 @@ import { addUser, newClient, resetUsers, SAME_ORIGIN, signIn, testApp } from './
 
 type App = Awaited<ReturnType<typeof testApp>>;
 
-describe('sign-in routes with ADMIN_ENABLED off', () => {
-  it('are not there', async () => {
-    const app = await testApp();
-    const response = await app.inject({ method: 'POST', url: '/api/v2/auth/sign-in', headers: SAME_ORIGIN, payload: {} });
-    expect(response.statusCode).toBe(404);
-    expect((await app.inject({ method: 'GET', url: '/api/v2/admin/users' })).statusCode).toBe(404);
-    await app.close();
-  });
-});
-
 describe('/api/v2/auth', () => {
   let app: App;
 
   beforeAll(async () => {
-    app = await testApp({ adminEnabled: true });
+    app = await testApp();
   });
 
   afterAll(async () => {
@@ -138,7 +128,7 @@ describe('/api/v2/auth', () => {
 
 describe('sign-in rate limit', () => {
   it(`allows ${SIGN_IN_LIMIT_PER_MINUTE} attempts a minute per client address`, async () => {
-    const app = await testApp({ adminEnabled: true });
+    const app = await testApp();
     await resetUsers(app);
     const attempt = (ip: string) =>
       app.inject({
