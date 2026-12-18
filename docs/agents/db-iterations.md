@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: Database Changes for v2, in Iterations
-description: The order of the database changes v2 needs (utf8mb4, users for the v2 admin, then the #26 catalog split), and the rules every production migration follows (backup first, safe before or after the code merges).
+description: The order of the database changes v2 needs (utf8mb4, users and passkeys for the v2 admin, then the #26 catalog split), and the rules every production migration follows (backup first, safe before or after the code merges).
 tags: [db, migrations, v2, agents]
 timestamp: 2026-12-13T00:00:00Z
 ---
@@ -16,11 +16,12 @@ before the catalog audit (#26 step 1) is finished.
 
 | # | What | Needs | Migration |
 |---|---|---|---|
-| 1 | Every table and the database default to `utf8mb4` / `utf8mb4_uca1400_ai_ci` (#26 decision 6) | nothing | `2026_12_13_1_utf8mb4.sql` |
-| 2 | `users` gets #75's columns, plus `user_session` for api-v2 sign-in | nothing | `2026_12_13_2_users_for_v2_admin.sql` |
+| 1 | Every table and the database default to `utf8mb4` / `utf8mb4_uca1400_ai_ci` (#26 decision 6) | nothing | `2026_12_13_1_utf8mb4.sql` (ran in production 2026-12-18) |
+| 2 | `users` gets #75's columns, plus `user_session` for api-v2 sign-in | nothing | `2026_12_13_2_users_for_v2_admin.sql` (ran in production 2026-12-18) |
+| 2b | Passkey sign-in: `auth_passkey`, `auth_passkey_link`, `auth_passkey_challenge`; `user_session` recreated as `auth_session` (admin-auth.md) | iteration 2 | `2026_12_18_passkeys.sql` |
 | 3 | The catalog split: `mode_category`, `spacecraft`, `mode`, `spacecraft_mode`, populated from the audit | the catalog audit and #26's open questions | later |
 | 4 | Observations point at `spacecraft_mode` (FK, new status vocabulary, comment columns), tables renamed | iteration 3 | later |
-| 5 | At the v2 admin release: `users.password` → `password_hash`, nullable, with #75's sign-in check | v1 admin retired | later |
+| 5 | At the v2 admin release: drop `users.password` (api-v2 is passkeys only, so nothing reads it once v1's admin is gone) | v1 admin retired | later |
 
 - **Iteration 1 changes #26 decision 6.** That decision converted the
   observations table in the same `ALTER` as its new foreign key, to
@@ -40,10 +41,11 @@ how). There are no automatic backups of the production database
 
 1. **Take a dump first** and copy it off the server:
    `docker compose exec -T db sh -c 'mariadb-dump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction "$MYSQL_DATABASE"' > pre-<migration>.sql`
-2. **Safe before or after the code merges.** A migration must not break
-   the code that's running when it's applied, or the code that ships
-   with it. New code that needs it stays behind a flag (`ADMIN_ENABLED`,
-   `admin-auth.md`) until it has run.
+2. **Run before the code that needs it merges.** A migration must not
+   break the code that's running when it's applied. Code that needs a
+   migration merges only after it has run in production; say so in the
+   PR. No feature flags for this: Matt prefers not to leave switches
+   lying around (2026-12-18).
 3. **Every migration has a rollback file** (`*_rollback.sql`).
 4. **CI proves it:** `migration-dry-run` runs every forward migration in
    order on the production MariaDB version and checks the result matches
@@ -51,7 +53,10 @@ how). There are no automatic backups of the production database
 5. **`db/schema.sql` is the target state,** written as if every migration
    has run. Until one has run in production, production is behind it;
    record the date it ran in the PR or issue.
-6. **No `utf8mb3`** in `db/schema.sql` or in a migration dated after
+6. **Sign-in tables start with `auth_`** (Matt, 2026-12-18): `auth_session`,
+   `auth_passkey`, `auth_passkey_link`, `auth_passkey_challenge`. `users`
+   keeps its name; everything else refers to it.
+7. **No `utf8mb3`** in `db/schema.sql` or in a migration dated after
    iteration 1. CI's `migration-dry-run` job fails on it.
 
 ## utf8mb4 notes (iteration 1)

@@ -11,6 +11,7 @@ updates:
       - "/api/v1"
       - "/api/v2"
       - "/frontend/v1"
+      - "/frontend/v2"
     ignore:
       # Node: LTS (even-numbered) releases only; odd releases have short support.
       - dependency-name: "node"
@@ -86,11 +87,13 @@ updates:
       composer-minor-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
-  # npm: Playwright (root, dev-only) and the api-v2 service (/api/v2).
+  # npm: Playwright (root, dev-only), the api-v2 service (/api/v2) and
+  # frontend-v2 (/frontend/v2).
   - package-ecosystem: npm
     directories:
       - "/"
       - "/api/v2"
+      - "/frontend/v2"
     schedule:
       interval: weekly
     cooldown:

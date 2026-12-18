@@ -66,11 +66,28 @@ parses untrusted requests, so the frontend server is kept small:
 - **Server-render only the public routes that need it** (status and
   spacecraft pages). Others are prerendered at build time or rendered in
   the browser.
-- **Dependencies stay current:** `frontend/v2` gets a Dependabot entry
-  when the app is scaffolded, and patch and minor updates auto-merge like the rest of the repo
-  (amsat-it-infra `IMAGE-UPDATES.md`, `REPO-SECURITY.md`). A React Router
+- **Dependencies stay current:** Dependabot covers `frontend/v2` (npm
+  and its Dockerfile), and patch and minor updates auto-merge like the
+  rest of the repo (amsat-it-infra `IMAGE-UPDATES.md`, `REPO-SECURITY.md`). A React Router
   security release is applied promptly, not batched.
 - The container runs as a non-root user, like api-v2.
+- Every page sends `Content-Security-Policy: frame-ancestors 'none'`
+  (plus `X-Frame-Options: DENY`, `nosniff` and a same-origin referrer
+  policy), from the root route's `headers` export, so no other site can
+  frame the admin.
+
+## How the API types are kept honest
+
+- api-v2 writes its OpenAPI document to `api/v2/openapi.json`
+  (`npm run openapi`); an api-v2 test fails while the committed copy is
+  stale.
+- frontend-v2 generates `app/api/schema.d.ts` from it
+  (`npm run api:types`, openapi-typescript) and calls api-v2 through
+  `openapi-fetch` with those types. CI's `frontend-v2` job regenerates the
+  file and fails on a difference.
+- openapi-typescript is run with `npx` at a pinned version rather than
+  installed: it declares TypeScript 5 as a peer, and the repo is on 6.
+  Bump the version in `package.json`'s `api:types` script by hand.
 
 ## Hosting
 
@@ -82,9 +99,12 @@ parses untrusted requests, so the frontend server is kept small:
   (`admin-auth.md`). The browser calls `/api/v2` directly; server-rendered
   public pages call api-v2 over the internal Docker network.
 - **The admin takes over `/admin` at the release** that retires
-  `frontend/v1/admin/` (#75). Until then frontend-v2 isn't routed in
-  production; it runs locally through `docker compose`, with Vite's dev
-  server proxying `/api` to api-v2.
+  `frontend/v1/admin/` (#75). Until then frontend-v2 isn't built or
+  routed in production (no CD step yet).
+- **Locally,** `npm run dev` in `frontend/v2` serves the app and proxies
+  `/api` to api-v2, presenting api-v2's origin so the cookie and Origin
+  check behave as behind Traefik. `docker compose` builds the production
+  image for CI's smoke test.
 - The public pages' paths, and when they replace frontend-v1's `/`, are
   decided when they're built.
 

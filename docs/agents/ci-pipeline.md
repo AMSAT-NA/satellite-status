@@ -31,7 +31,8 @@ The following jobs were translated directly:
 | `phpunit` | php:X-cli + mariadb:11 | Runs PHPUnit integration tests (suites `api-v1` and `frontend-v1`; see below) |
 | `playwright` | php:X-cli + mariadb:11 (Node and Chromium installed in the job) | Runs browser/E2E tests |
 | `changes` | ubuntu-latest | Decides which suites run, from the changed paths (see below) |
-| `api-v2` | node:26-bookworm-slim + mariadb:11 | api-v2 (`api/v2/`) typecheck, generated DB types check, build, Vitest (`api-v2-stack.md`) |
+| `api-v2` | node:26-bookworm-slim + mariadb:11 | api-v2 (`api/v2/`) typecheck, generated DB types check, build, Vitest, including the committed `openapi.json` check (`api-v2-stack.md`) |
+| `frontend-v2` | node:26-bookworm-slim | frontend-v2 (`frontend/v2/`) generated API types check, typecheck, build, Vitest (`frontend-v2-stack.md`) |
 
 The Auto-DevOps stages (DAST, container scanning, canary, production rollout) were **not** ported —
 they were never configured and relied on GitLab-specific infrastructure.
@@ -74,14 +75,14 @@ so an API change runs the frontend's tests; a frontend change doesn't run the AP
 | frontend-v1 (`check-php-version`, every PHP job that needs it, Playwright, the `frontend-v1` PHPUnit suite) | `frontend/v1/**`, **`api/v1/**`**, `tests/**`, `tools/**`, `composer.json`/`.lock`, **`db/**`** |
 | api-v1 (the `api-v1` PHPUnit suite) | `api/v1/**`, `tests/**`, `tools/**`, `composer.json`/`.lock`, **`db/**`** |
 | `api-v2` | `api/v2/**`, **`db/**`** |
-| frontend-v2 (output only; no job yet) | `frontend/v2/**`, **`api/v2/**`** |
+| `frontend-v2` | `frontend/v2/**`, **`api/v2/**`** |
 | `migration-dry-run` | `db/**` |
 | `docker-compose-smoke` | any of the above, `docker-compose.yml`, `deploy/**` |
 | everything | `.github/workflows/**`, or a manual run |
 
 - **An API change runs its frontend's tests.** `api/v1/**` runs frontend-v1 (the public
-  pages read through the API, `frontend/v1/lib/status_api.php`); `api/v2/**` will run
-  frontend-v2 once it has a job.
+  pages read through the API, `frontend/v1/lib/status_api.php`); `api/v2/**` runs
+  frontend-v2, whose API types are generated from api-v2's `openapi.json`.
 - **A frontend-only change skips the API's tests.** PHPUnit has two suites in
   `tests/phpunit.xml`: `api-v1` (tests of the API alone, listed by file) and
   `frontend-v1` (everything else, including tests that span both). A

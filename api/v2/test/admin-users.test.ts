@@ -1,7 +1,6 @@
-import bcrypt from 'bcryptjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { addUser, resetUsers, SAME_ORIGIN, signIn, testApp } from './helpers.js';
+import { addUser, enroll, passkeySignIn, post, resetUsers, SAME_ORIGIN, signIn, TEST_SITE_URL, testApp } from './helpers.js';
 
 type App = Awaited<ReturnType<typeof testApp>>;
 
@@ -11,7 +10,7 @@ describe('/api/v2/admin/users', () => {
   let admin: { cookie: string };
 
   beforeAll(async () => {
-    app = await testApp({ adminEnabled: true });
+    app = await testApp();
   });
 
   afterAll(async () => {
@@ -30,8 +29,12 @@ describe('/api/v2/admin/users', () => {
     app.inject({ method: 'POST', url: '/api/v2/admin/users', headers: as(session), payload });
   const patch = (id: number, payload: object, session = admin) =>
     app.inject({ method: 'PATCH', url: `/api/v2/admin/users/${id}`, headers: as(session), payload });
-  const setPassword = (id: number, password: string, session = admin) =>
-    app.inject({ method: 'PUT', url: `/api/v2/admin/users/${id}/password`, headers: as(session), payload: { password } });
+  const makeLink = (id: number, session = admin) =>
+    app.inject({ method: 'POST', url: `/api/v2/admin/users/${id}/enrollment`, headers: as(session) });
+  const listPasskeys = (id: number, session = admin) =>
+    app.inject({ method: 'GET', url: `/api/v2/admin/users/${id}/passkeys`, headers: as(session) });
+  const removePasskey = (id: number, passkeyId: number, session = admin) =>
+    app.inject({ method: 'DELETE', url: `/api/v2/admin/users/${id}/passkeys/${passkeyId}`, headers: as(session) });
   const me = (session: { cookie: string }) => app.inject({ method: 'GET', url: '/api/v2/auth/me', headers: { cookie: session.cookie } });
 
   describe('authorization', () => {
@@ -39,7 +42,9 @@ describe('/api/v2/admin/users', () => {
       { method: 'GET', url: '/api/v2/admin/users' },
       { method: 'POST', url: '/api/v2/admin/users', payload: {} },
       { method: 'PATCH', url: '/api/v2/admin/users/1', payload: { is_admin: true } },
-      { method: 'PUT', url: '/api/v2/admin/users/1/password', payload: { password: 'a long password' } },
+      { method: 'POST', url: '/api/v2/admin/users/1/enrollment' },
+      { method: 'GET', url: '/api/v2/admin/users/1/passkeys' },
+      { method: 'DELETE', url: '/api/v2/admin/users/1/passkeys/1' },
     ] as const;
 
     for (const route of routes) {
@@ -61,14 +66,14 @@ describe('/api/v2/admin/users', () => {
         method: 'POST',
         url: '/api/v2/admin/users',
         headers: { origin: 'https://evil.example', cookie: admin.cookie },
-        payload: { username: 'x', email: 'x@example.com', password: 'a long password' },
+        payload: { username: 'x', email: 'x@example.com' },
       });
       expect(response.statusCode).toBe(403);
       expect(response.json().error.code).toBe('bad_origin');
     });
   });
 
-  it('lists users without their password hashes', async () => {
+  it('lists users without their password column', async () => {
     await addUser(app, 'member');
     const response = await app.inject({ method: 'GET', url: '/api/v2/admin/users', headers: as(admin) });
 
@@ -77,15 +82,14 @@ describe('/api/v2/admin/users', () => {
     expect(users.map((u: { username: string }) => u.username)).toEqual(['admin', 'member']);
     expect(users[0]).toMatchObject({ is_admin: true, disabled_at: null });
     expect(users[1]).toMatchObject({ is_admin: false });
-    expect(response.body).not.toContain('$2y$');
+    expect(users[0]).not.toHaveProperty('password');
   });
 
   describe('adding a user', () => {
-    it('adds a non-admin by default, with a PHP-compatible hash', async () => {
+    it('adds a non-admin by default, with no password, who can then enroll a passkey', async () => {
       const response = await create({
         username: 'k1abc',
         email: 'k1abc@example.com',
-        password: 'correct horse battery',
         display_name: 'Pat',
         callsign: ' k1abc/p ',
       });
@@ -98,26 +102,25 @@ describe('/api/v2/admin/users', () => {
         display_name: 'Pat',
       });
       const row = await app.db.selectFrom('users').select('password').where('username', '=', 'k1abc').executeTakeFirstOrThrow();
-      expect(row.password).toMatch(/^\$2y\$12\$/);
-      expect(await bcrypt.compare('correct horse battery', row.password)).toBe(true);
-      await signIn(app, 'k1abc', 'correct horse battery');
+      // Not a hash, so v1's password_verify can never accept it.
+      expect(row.password).toBe('!');
+      await signIn(app, 'k1abc');
     });
 
     it('refuses a username that exists', async () => {
-      const response = await create({ username: 'admin', email: 'a@example.com', password: 'a long password' });
+      const response = await create({ username: 'admin', email: 'a@example.com' });
       expect(response.statusCode).toBe(409);
       expect(response.json().error.code).toBe('username_taken');
     });
 
     it.each([
-      [{ password: 'short' }, 'invalid_request'],
-      [{ password: 'é'.repeat(40) }, 'invalid_password'],
+      [{ password: 'a long password' }, 'invalid_request'],
       [{ email: 'not-an-email' }, 'invalid_request'],
       [{ username: 'has space' }, 'invalid_request'],
       [{ callsign: 'HELLO' }, 'invalid_callsign'],
       [{ extra: true }, 'invalid_request'],
     ])('refuses %j (%s)', async (change, code) => {
-      const response = await create({ username: 'new', email: 'new@example.com', password: 'a long password', ...change });
+      const response = await create({ username: 'new', email: 'new@example.com', ...change });
       expect(response.statusCode).toBe(400);
       expect(response.json().error.code).toBe(code);
     });
@@ -168,27 +171,73 @@ describe('/api/v2/admin/users', () => {
     });
   });
 
-  describe("setting a user's password", () => {
-    it('replaces the password and ends that user’s sessions', async () => {
+  describe('enrollment links', () => {
+    it('makes a one-time link on the site, valid a day, that registers a passkey for that user', async () => {
       const id = await addUser(app, 'member');
-      const member = await signIn(app, 'member');
+      const response = await makeLink(id);
+      expect(response.statusCode).toBe(201);
+      const { url, expires_at } = response.json().data;
+      expect(url.startsWith(`${TEST_SITE_URL}/admin/enroll#`)).toBe(true);
+      expect(url.split('#')[1]).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(new Date(expires_at).getTime() - Date.now()).toBeGreaterThan(23 * 3600_000);
+      const row = await app.db.selectFrom('auth_passkey_link').select(['user_id', 'created_by']).executeTakeFirstOrThrow();
+      expect(row).toEqual({ user_id: id, created_by: adminId });
 
-      expect((await setPassword(id, 'a brand new password')).statusCode).toBe(204);
-      expect((await me(member)).statusCode).toBe(401);
-      await expect(signIn(app, 'member')).rejects.toThrow(/401/);
-      await signIn(app, 'member', 'a brand new password');
+      const token = url.split('#')[1];
+      const opened = await post(app, '/api/v2/auth/enrollment/options', { token });
+      expect(opened.json().data.user.username).toBe('member');
     });
 
-    it("keeps the admin's own current session when they change their own password", async () => {
+    it('refuses a link for a disabled or unknown user', async () => {
+      const id = await addUser(app, 'gone', { disabled: true });
+      expect((await makeLink(id)).statusCode).toBe(409);
+      expect((await makeLink(999999)).statusCode).toBe(404);
+    });
+  });
+
+  describe('passkeys', () => {
+    it("lists a user's passkeys", async () => {
+      const id = await addUser(app, 'member');
+      await enroll(app, id, 'Phone');
+      await enroll(app, id, 'YubiKey');
+      const response = await listPasskeys(id);
+      expect(response.statusCode).toBe(200);
+      const passkeys = response.json().data;
+      expect(passkeys.map((p: { name: string }) => p.name)).toEqual(['Phone', 'YubiKey']);
+      expect(passkeys[0]).toMatchObject({ last_used_at: null, backed_up: false });
+      expect(Object.keys(passkeys[0]).sort()).toEqual(['backed_up', 'created_at', 'id', 'last_used_at', 'name']);
+      expect((await listPasskeys(999999)).statusCode).toBe(404);
+    });
+
+    it('removing a passkey stops it signing in and ends that user’s sessions', async () => {
+      const id = await addUser(app, 'member');
+      const lost = await enroll(app, id, 'Lost phone');
+      const member = await signIn(app, 'member');
+      const [passkey] = (await listPasskeys(id)).json().data;
+
+      expect((await removePasskey(id, passkey.id)).statusCode).toBe(204);
+      expect((await me(member)).statusCode).toBe(401);
+      expect((await passkeySignIn(app, lost)).statusCode).toBe(401);
+    });
+
+    it("won't let anyone remove their own last passkey, but keeps their session when they remove another", async () => {
+      const [only] = (await listPasskeys(adminId)).json().data;
+      const response = await removePasskey(adminId, only.id);
+      expect(response.statusCode).toBe(409);
+      expect(response.json().error.code).toBe('last_passkey');
+
+      await enroll(app, adminId, 'Second');
       const otherDevice = await signIn(app, 'admin');
-      expect((await setPassword(adminId, 'a brand new password')).statusCode).toBe(204);
+      expect((await removePasskey(adminId, only.id)).statusCode).toBe(204);
       expect((await me(admin)).statusCode).toBe(200);
       expect((await me(otherDevice)).statusCode).toBe(401);
     });
 
-    it('refuses a short password and an unknown user', async () => {
-      expect((await setPassword(adminId, 'short')).statusCode).toBe(400);
-      expect((await setPassword(999999, 'a long enough password')).statusCode).toBe(404);
+    it("answers 404 for a passkey that isn't that user's", async () => {
+      const id = await addUser(app, 'member');
+      await enroll(app, id);
+      const [theirs] = (await listPasskeys(id)).json().data;
+      expect((await removePasskey(adminId, theirs.id)).statusCode).toBe(404);
     });
   });
 });

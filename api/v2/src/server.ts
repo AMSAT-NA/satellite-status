@@ -6,7 +6,6 @@ const config = loadConfig();
 const app = await buildApp({
   db: createDatabase(config.db),
   siteUrl: config.siteUrl,
-  adminEnabled: config.adminEnabled,
   logger: true,
 });
 

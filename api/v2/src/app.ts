@@ -26,8 +26,6 @@ export interface AppOptions {
   db: Database;
   /** Public base URL, scheme + host, no trailing slash (SITE_URL). */
   siteUrl: string;
-  /** Sign-in and /api/v2/admin (ADMIN_ENABLED); off unless set. */
-  adminEnabled?: boolean;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -85,19 +83,17 @@ export async function buildApp(options: AppOptions) {
   await app.register(swaggerUi, { routePrefix: `${API_PREFIX}/docs` });
 
   await app.register(healthRoutes, { prefix: API_PREFIX });
-  if (options.adminEnabled === true) {
-    await app.register(cookie);
-    // Only routes that ask for a limit (sign-in) get one.
-    await app.register(rateLimit, {
-      global: false,
-      errorResponseBuilder: (_request, context) => ({
-        statusCode: context.statusCode,
-        error: { code: 'rate_limited', message: `Too many attempts. Try again in ${context.after}.` },
-      }),
-    });
-    await app.register(authRoutes, { prefix: `${API_PREFIX}/auth`, siteUrl: options.siteUrl });
-    await app.register(adminRoutes, { prefix: `${API_PREFIX}/admin`, siteUrl: options.siteUrl });
-  }
+  await app.register(cookie);
+  // Only routes that ask for a limit (sign-in) get one.
+  await app.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: (_request, context) => ({
+      statusCode: context.statusCode,
+      error: { code: 'rate_limited', message: `Too many attempts. Try again in ${context.after}.` },
+    }),
+  });
+  await app.register(authRoutes, { prefix: `${API_PREFIX}/auth`, siteUrl: options.siteUrl });
+  await app.register(adminRoutes, { prefix: `${API_PREFIX}/admin`, siteUrl: options.siteUrl });
   // /api (versions index) and /api/v2/ (v2's root); see routes/versions.ts.
   await app.register(versionsRoutes, { siteUrl: options.siteUrl });
 

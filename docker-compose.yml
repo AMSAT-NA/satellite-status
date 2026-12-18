@@ -98,15 +98,30 @@ services:
       # no Traefik putting v1 and v2 under one host, so the index's v1 links
       # (on this port) don't resolve; production's do (cd.yml checks).
       SITE_URL: ${SITE_URL:-http://localhost:8082}
-      # Sign-in and /api/v2/admin are on locally (off in production until
-      # the v2 admin release; docs/agents/admin-auth.md).
-      ADMIN_ENABLED: "true"
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
       # The slim Node image has no curl.
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v2/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  # frontend-v2 (React Router; docs/agents/frontend-v2-stack.md): the built
+  # image, for the CI smoke test. For development use `npm run dev` in
+  # frontend/v2, which serves the app on :5173 and proxies /api to api-v2
+  # on :8082 (they need one origin for the session cookie and the Origin
+  # check; in production Traefik provides it).
+  frontend-v2:
+    build:
+      context: ./frontend/v2
+      dockerfile: Dockerfile
+    ports:
+      - "8083:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/admin/sign-in').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6
