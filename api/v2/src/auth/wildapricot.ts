@@ -47,6 +47,8 @@ export interface WildApricotClient {
 
 const TOKEN_URL = 'https://oauth.wildapricot.org/auth/token';
 const API_URL = 'https://api.wildapricot.org/v2.2';
+/** WildApricot's Public API, for the signed-in member's own custom fields. */
+const PUBLIC_API_URL = 'https://api.wildapricot.org/publicview/v1';
 /** The only scope WildApricot's SSO accepts. */
 const SCOPE = 'contacts_me';
 const TIMEOUT_MS = 10_000;
@@ -176,18 +178,24 @@ export function wildApricotClient(config: WildApricotConfig, fetchFn: typeof fet
       if (me.seen !== undefined && me.seen.fields.length > 0) {
         return me;
       }
-      // contacts/me came back without custom fields: read the member's own
-      // full record, which carries FieldValues. Keep contacts/me's answer if
-      // the token isn't allowed that.
-      const contactResponse = await fetchFn(`${API_URL}/accounts/${config.accountId}/contacts/${me.contactId}`, {
+      // The Admin API's contacts/me ignores includeDetails for a member's own
+      // token, and /contacts/{id} answers 403 (first real sign-in,
+      // 2026-12-18). Custom fields come from the Public API's contacts/me,
+      // with the same token. Status and name stay from the Admin API.
+      const publicResponse = await fetchFn(`${PUBLIC_API_URL}/accounts/${config.accountId}/contacts/me?includeDetails=true`, {
         headers,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!contactResponse.ok) {
-        return { ...me, seen: { keys: me.seen?.keys ?? [], fields: [`(contacts/${me.contactId}: HTTP ${contactResponse.status})`] } };
+      if (!publicResponse.ok) {
+        return { ...me, seen: { keys: me.seen?.keys ?? [], fields: [`(publicview contacts/me: HTTP ${publicResponse.status})`] } };
       }
-      const full = parseContact(await contactResponse.json());
-      return { ...full, status: full.status ?? me.status, contactId: me.contactId };
+      const details = parseContact(await publicResponse.json());
+      return {
+        ...me,
+        callsign: details.callsign,
+        memberNumber: details.memberNumber,
+        seen: { keys: me.seen?.keys ?? [], fields: details.seen?.fields ?? [] },
+      };
     },
   };
 }
