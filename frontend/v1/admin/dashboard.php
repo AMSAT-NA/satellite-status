@@ -50,6 +50,7 @@ function h($value) {
     <ul>
       <li><a href="<?php echo $siteUrl; ?>/admin/add_satellite.php">Add Satellite</a></li>
       <li><a href="<?php echo $siteUrl; ?>/admin/manage_satellites.php">Manage Satellites</a></li>
+      <li><a href="<?php echo $siteUrl; ?>/admin/users">Users</a> (the new admin: sign in there with a passkey)</li>
     </ul>
 
     <h2>GP data sync</h2>

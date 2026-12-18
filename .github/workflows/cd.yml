@@ -29,6 +29,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       api: ${{ steps.filter.outputs.api }}
       api-v2: ${{ steps.filter.outputs.api_v2 }}
+      frontend-v2: ${{ steps.filter.outputs.frontend_v2 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +45,8 @@ jobs:
               - 'api/v1/**'
             api_v2:
               - 'api/v2/**'
+            frontend_v2:
+              - 'frontend/v2/**'
 
   # ── Job 2: Docker build test (all branches, no push) ─────────────────────────
   # Catches Dockerfile issues on PRs and non-main branches. Only runs when
@@ -57,6 +60,7 @@ jobs:
       needs.changes.outputs.frontend == 'true' ||
       needs.changes.outputs.api == 'true' ||
       needs.changes.outputs.api-v2 == 'true' ||
+      needs.changes.outputs.frontend-v2 == 'true' ||
       github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,6 +99,17 @@ jobs:
           no-cache: ${{ github.event_name == 'workflow_dispatch' }}
           cache-from: type=gha,scope=api-v2
           cache-to: type=gha,mode=max,scope=api-v2
+
+      - name: Build frontend-v2 image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./frontend/v2
+          push: false
+          tags: satellite-status-frontend-v2:ci
+          pull: true
+          no-cache: ${{ github.event_name == 'workflow_dispatch' }}
+          cache-from: type=gha,scope=frontend-v2
+          cache-to: type=gha,mode=max,scope=frontend-v2
 
   # ── Job 3: Push to ACR (main branch only, after job 2) ────────────────────────
   # Same OIDC pattern as amsat-discord-bot. Per-image gating: only build/push
@@ -189,9 +204,38 @@ jobs:
           cache-from: type=gha,scope=api-v2
           cache-to: type=gha,mode=max,scope=api-v2
 
+      # Same first-deploy rule as api-v2: build it when ACR doesn't have it.
+      - name: Check whether ACR has the frontend-v2 image
+        id: frontend_v2_image
+        run: |
+          if az acr repository show-tags --name ${{ vars.AZURE_ACR_NAME }} \
+               --repository satellite-status-frontend-v2 --query "contains(@, 'latest')" -o tsv 2>/dev/null \
+               | grep -qx true; then
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and push frontend-v2 image
+        if: |
+          needs.changes.outputs.frontend-v2 == 'true' ||
+          steps.frontend_v2_image.outputs.missing == 'true' ||
+          github.event_name == 'workflow_dispatch'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./frontend/v2
+          push: true
+          tags: |
+            ${{ vars.AZURE_ACR_NAME }}.azurecr.io/satellite-status-frontend-v2:${{ github.sha }}
+            ${{ vars.AZURE_ACR_NAME }}.azurecr.io/satellite-status-frontend-v2:latest
+          pull: true
+          no-cache: ${{ github.event_name == 'workflow_dispatch' }}
+          cache-from: type=gha,scope=frontend-v2
+          cache-to: type=gha,mode=max,scope=frontend-v2
+
   # ── Job 4: Configure server environment (main branch only, after job 3) ──────
   # Mirrors configure-env from amsat-discord-bot exactly. Runs even if job 3
-  # pushed no images (nothing under frontend/v1, api/v1 or api/v2 changed) since the
+  # pushed no images (nothing under frontend/v1, frontend/v2, api/v1 or api/v2 changed) since the
   # .env or deploy/docker-compose.yml may still need to ship.
   configure-env:
     name: Configure Server Environment
@@ -320,6 +364,24 @@ jobs:
             S=$(curl -s -L -o /dev/null -w "%{http_code}" "$U")
             echo "$U -> $S"; [ "$S" = "200" ]
           done
+
+      # frontend-v2 shares /admin with v1's admin (docs/agents/frontend-v2-stack.md,
+      # "Sharing /admin with v1"): its pages must reach frontend-v2, and v1's
+      # must still reach v1.
+      - name: Check the v2 admin pages and v1's admin share /admin
+        run: |
+          SITE="${{ vars.SITE_URL }}"
+          curl -sf --retry 12 --retry-delay 5 --retry-all-errors -D /tmp/h -o /tmp/b "$SITE/admin/sign-in"
+          grep -q 'Sign in' /tmp/b
+          grep -qi '^x-frame-options: DENY' /tmp/h
+          curl -sf -o /tmp/e "$SITE/admin/enroll"
+          ASSET=$(grep -o '/assets/[^"]*\.js' /tmp/b | head -1)
+          echo "asset: $ASSET"; [ -n "$ASSET" ]
+          curl -sf -o /dev/null "$SITE$ASSET"
+          # v1 still answers its own admin pages (a redirect to its login is fine).
+          S=$(curl -s -o /tmp/v1 -w "%{http_code}" "$SITE/admin/login.php")
+          echo "/admin/login.php -> $S"; [ "$S" = "200" ]
+          ! grep -q 'Sign in with a passkey' /tmp/v1
 
   # ── Discord: deploy result ───────────────────────────────────────────────────
   # Needs the DISCORD_WEBHOOK_URL Actions secret (org-level). Silent if unset.

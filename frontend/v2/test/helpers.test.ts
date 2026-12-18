@@ -9,12 +9,13 @@ describe('safeNext (where sign-in returns to)', () => {
   it.each([
     ['/admin/users', '/admin/users'],
     ['/admin/users/3?x=1', '/admin/users/3?x=1'],
-    ['/admin', '/admin'],
-    [null, '/admin'],
-    ['https://evil.example/admin', '/admin'],
-    ['//evil.example/admin', '/admin'],
-    ['/administrator', '/admin'],
-    ['/', '/admin'],
+    ['/admin', '/admin/users'],
+    [null, '/admin/users'],
+    ['https://evil.example/admin/users', '/admin/users'],
+    ['//evil.example/admin/users', '/admin/users'],
+    ['/admin/usersx', '/admin/users'],
+    ['/admin/manage_satellites.php', '/admin/users'],
+    ['/', '/admin/users'],
   ])('%s -> %s', (next, expected) => {
     expect(safeNext(next)).toBe(expected);
   });

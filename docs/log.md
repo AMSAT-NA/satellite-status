@@ -1,5 +1,9 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-18 (v2 admin in production)
+* **Update**: [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): frontend-v2 is deployed by CD and shares
+  `/admin` with v1's admin, one section at a time ("Sharing /admin with v1"); local `SITE_URL` for passkeys.
+
 ## 2026-12-18 (frontend-v2 scaffold)
 * **Update**: [agents/admin-auth](/agents/admin-auth.md): sign-in is passkeys only (Matt, 2026-12-18): no
   passwords, no email sign-in. One-time enrollment links, several passkeys per person, a break-glass command

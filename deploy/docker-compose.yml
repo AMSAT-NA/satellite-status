@@ -74,6 +74,32 @@ services:
       - "traefik.http.routers.satellite-status-api-v2.priority=30"
       - "traefik.http.services.satellite-status-api-v2.loadbalancer.server.port=3000"
 
+  # frontend-v2 (React Router; docs/agents/frontend-v2-stack.md). Shares
+  # /admin with v1's admin until v1's is retired ("Sharing /admin with v1"):
+  # only the v2 admin's own paths come here, and its built files under
+  # /assets/. Priority 25 outranks v1's catch-all frontend router (10);
+  # everything else under /admin (/admin/, the .php pages, /admin/assets/)
+  # still goes to v1. It holds no secrets and calls nothing itself: the
+  # browser calls api-v2 at /api/v2.
+  frontend-v2:
+    image: amsatorg.azurecr.io/satellite-status-frontend-v2:latest
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/admin/sign-in').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.satellite-status-frontend-v2.rule=Host(`status.amsat.org`) && (PathRegexp(`^/admin/(sign-in|sign-out|enroll|users)([/.].*)?$`) || PathPrefix(`/assets/`))"
+      - "traefik.http.routers.satellite-status-frontend-v2.entrypoints=websecure"
+      - "traefik.http.routers.satellite-status-frontend-v2.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.satellite-status-frontend-v2.priority=25"
+      - "traefik.http.services.satellite-status-frontend-v2.loadbalancer.server.port=3000"
+
   db:
     image: mariadb:12.3@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
     restart: unless-stopped

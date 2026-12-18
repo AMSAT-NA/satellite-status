@@ -1,6 +1,6 @@
 import { Form, NavLink, Outlet, useRouteLoaderData } from 'react-router';
 
-import { handleAuthFailure } from '~/api/auth';
+import { handleAuthFailure, V1_ADMIN } from '~/api/auth';
 import { api, type User } from '~/api/client';
 import type { Route } from './+types/layout';
 
@@ -41,9 +41,8 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       <header className="topbar">
         <nav>
           <strong className="brand">Status admin</strong>
-          <NavLink to="/admin" end>
-            Dashboard
-          </NavLink>
+          {/* v1's admin is another app: a full page load, not a client route. */}
+          <a href={V1_ADMIN}>Satellites</a>
           <NavLink to="/admin/users">Users</NavLink>
         </nav>
         <Form method="post" action="/admin/sign-out" className="signout">

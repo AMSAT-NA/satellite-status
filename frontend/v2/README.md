@@ -7,8 +7,9 @@ api-v2 (`api/v2/`), never to the database. The admin pages come first
 [`docs/agents/frontend-v2-stack.md`](../../docs/agents/frontend-v2-stack.md).
 Sign-in and sessions: [`docs/agents/admin-auth.md`](../../docs/agents/admin-auth.md).
 
-Not routed in production yet: the admin takes over `/admin` at the release
-that retires `frontend/v1/admin/`.
+In production it shares `/admin` with v1's admin: only the v2 pages below
+(and `/assets/`) are routed here; `/admin/` and the satellite pages are
+still v1's (`docs/agents/frontend-v2-stack.md`, "Sharing /admin with v1").
 
 ## Run locally
 
@@ -18,7 +19,7 @@ that retires `frontend/v1/admin/`.
 SITE_URL=http://localhost:5173 docker compose up -d db api-v2
 cd frontend/v2
 npm ci
-npm run dev                         # http://localhost:5173/admin
+npm run dev                         # http://localhost:5173/admin/users
 ```
 
 The dev server forwards `/api` to api-v2 (`API_PROXY_TARGET`, default
@@ -46,7 +47,6 @@ you're signed in.
 |---|---|
 | `/admin/sign-in` | Sign in with a passkey (returns to the page that asked) |
 | `/admin/enroll#<token>` | Set up a passkey from a one-time link |
-| `/admin` | Dashboard (placeholder until the catalog pages) |
 | `/admin/users` | Users: list; add (`/admin/users/new`); edit details, admin and disabled; passkeys and sign-in links (`/admin/users/:id`) |
 
 Admin pages load their data in the browser (`clientLoader` /
