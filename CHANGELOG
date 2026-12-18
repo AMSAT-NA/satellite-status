@@ -588,8 +588,11 @@ CHANGE LOG:
       ignored, so the production database stays on 12.3 LTS (supported
       until June 2029) until 13.3 LTS. Moving to a new LTS stays a planned
       upgrade with a backup. No app change. (PR #106)
+
+2026-12-18:
     - v2 admin groundwork (Issue #75). Decision records: frontend-v2 is
-      React + Vite + TypeScript; how api-v2 signs users in and keeps
+      one React app (admin and public pages) on React Router's framework
+      mode, chosen over Next.js; how api-v2 signs users in and keeps
       sessions; the database work for v2 comes in iterations
       (docs/agents/frontend-v2-stack.md, admin-auth.md, db-iterations.md).
       (PR #109)

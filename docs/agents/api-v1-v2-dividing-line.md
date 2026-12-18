@@ -87,7 +87,7 @@ Steps 1–3 go live together, or with the catalog frozen in between.
 migrations (`db-iterations.md`), so the v2 admin's sign-in and Users pages
 can be built while the catalog audit is still open. The catalog rule
 above applies to the catalog split itself (iteration 3). frontend-v2 is
-React (`frontend-v2-stack.md`); sign-in and sessions are in
+React with React Router's framework mode (`frontend-v2-stack.md`); sign-in and sessions are in
 `admin-auth.md`.
 
 - **Why:** from step 3 on, the catalog is edited through one interface

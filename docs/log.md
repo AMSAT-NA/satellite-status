@@ -1,8 +1,9 @@
 # Knowledge Bundle Update Log
 
-## 2026-12-13
-* **Creation**: Added [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): frontend-v2 is React + Vite +
-  TypeScript, served as static files from its own container on the same origin as api-v2.
+## 2026-12-18
+* **Creation**: Added [agents/frontend-v2-stack](/agents/frontend-v2-stack.md): frontend-v2 is React with React
+  Router 8 in framework mode (on Vite), one app for the admin and public pages; why not Next.js or a plain
+  Vite app; security rules for the frontend server.
 * **Creation**: Added [agents/admin-auth](/agents/admin-auth.md): api-v2 sign-in (ported bcrypt logins),
   database-backed sessions, the admin guard, CSRF and rate limiting, the `ADMIN_ENABLED` flag.
 * **Creation**: Added [agents/db-iterations](/agents/db-iterations.md): v2's database work in iterations,
