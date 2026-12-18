@@ -648,4 +648,4 @@ TBD:
       /admin/enroll, /admin/users) and its /assets/ files to it. The
       rest of /admin, the satellite pages, stays on v1's admin until
       each part is replaced; the two link to each other. Deploy checks
-      that both answer on their own paths. (Issue #75, PR #TBD)
+      that both answer on their own paths. (Issue #75, PR #118)
