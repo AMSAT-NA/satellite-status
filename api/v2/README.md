@@ -21,6 +21,12 @@ curl http://localhost:8082/api/          # the /api versions index (#38)
 | `/api/v2/` | v2's root: links to its docs, OpenAPI document and health check |
 | `/api/v2/health` | API and database status |
 | `/api/v2/docs` | Swagger UI; the OpenAPI document is `/api/v2/docs/json` |
+| `/api/v2/auth/sign-in`, `/sign-out`, `/me` | Sign-in sessions (cookie `amsat_session`). Only with `ADMIN_ENABLED=true` |
+| `/api/v2/admin/users` | The Users page's endpoints: list, add, edit, set password. Admins only; only with `ADMIN_ENABLED=true` |
+
+Sign-in, sessions and the admin guard: [`docs/agents/admin-auth.md`](../../docs/agents/admin-auth.md).
+State-changing requests need an `Origin` header equal to `SITE_URL`; with
+curl, add `-H "Origin: http://localhost:8082"`.
 
 ## Scripts (from `api/v2/`)
 
@@ -41,4 +47,6 @@ loaded with the new schema and commit the result. CI fails if they differ.
 The same variables as the v1 API: `MYSQL_HOST`, `MYSQL_PORT` (default
 3306), `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` and `SITE_URL`
 (required; scheme + host, the base of the versions index's links), plus
-`PORT` (default 3000).
+`PORT` (default 3000) and `ADMIN_ENABLED` (`true` turns on sign-in and
+`/api/v2/admin`; default off, and off in production until the v2 admin
+release).

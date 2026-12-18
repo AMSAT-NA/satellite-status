@@ -98,12 +98,40 @@ function status_api_catalog(string $apiBase): ?array
 }
 
 /**
- * Compares two names the way the satellite tables' utf8mb3_general_ci
- * collation does for ASCII: case-insensitively, by upper-cased byte. Used
- * so the grid's row order is the same as when it came from ORDER BY name.
- * (strcasecmp lower-cases instead, which moves "_" relative to letters.)
+ * Compares two names the way the satellite tables' utf8mb4_uca1400_ai_ci
+ * collation does for ASCII, so the grid's row order is the same as when it
+ * came from ORDER BY name. Used to be utf8mb3_general_ci (upper-cased byte
+ * order); the tables moved to utf8mb4 in Dec 2026 (#26 decision 6).
+ *
+ * The collation compares case-insensitively, character by character, with
+ * punctuation before digits before letters, in its own punctuation order
+ * (so "AO-7_[U/v]" sorts before "AO-73"). STATUS_NAME_ORDER lists the
+ * printable ASCII characters in that order, read from MariaDB 12.3;
+ * tests/StatusNameOrderTest.php checks it against the database. Trailing
+ * spaces are ignored, as the collation pads with spaces.
  */
+const STATUS_NAME_ORDER = ' _-,;:!?.\'"()[]{}@*/\\&#%`^+<=>|~$0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 function status_name_compare(string $a, string $b): int
 {
-    return strcmp(strtoupper($a), strtoupper($b));
+    static $map = null;
+    if ($map === null) {
+        // Every byte to a sort key byte: listed characters in collation
+        // order, lowercase as uppercase, anything else after them in byte
+        // order.
+        $from = '';
+        $to = '';
+        $order = STATUS_NAME_ORDER;
+        for ($i = 0; $i < strlen($order); $i++) {
+            $from .= $order[$i];
+            $to .= chr(1 + $i);
+        }
+        for ($c = ord('a'); $c <= ord('z'); $c++) {
+            $from .= chr($c);
+            $to .= chr(1 + strpos($order, strtoupper(chr($c))));
+        }
+        $map = [$from, $to];
+    }
+
+    return strcmp(strtr(rtrim($a, ' '), $map[0], $map[1]), strtr(rtrim($b, ' '), $map[0], $map[1]));
 }

@@ -3,7 +3,12 @@ import { loadConfig } from './config.js';
 import { createDatabase } from './db/index.js';
 
 const config = loadConfig();
-const app = await buildApp({ db: createDatabase(config.db), siteUrl: config.siteUrl, logger: true });
+const app = await buildApp({
+  db: createDatabase(config.db),
+  siteUrl: config.siteUrl,
+  adminEnabled: config.adminEnabled,
+  logger: true,
+});
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
