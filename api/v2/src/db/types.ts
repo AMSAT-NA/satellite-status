@@ -9,6 +9,42 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export interface AuthPasskey {
+  backed_up: Generated<number>;
+  created_at: Generated<Date>;
+  credential_id: Buffer;
+  id: Generated<number>;
+  last_used_at: Generated<Date | null>;
+  name: string;
+  public_key: Buffer;
+  sign_count: Generated<number>;
+  transports: Generated<string | null>;
+  user_id: number;
+}
+
+export interface AuthPasskeyChallenge {
+  challenge: Buffer;
+  expires_at: Date;
+  purpose: "enrollment" | "sign_in";
+  user_id: Generated<number | null>;
+}
+
+export interface AuthPasskeyLink {
+  created_at: Generated<Date>;
+  created_by: Generated<number | null>;
+  expires_at: Date;
+  token_hash: Buffer;
+  user_id: number;
+}
+
+export interface AuthSession {
+  created_at: Generated<Date>;
+  expires_at: Date;
+  last_seen_at: Generated<Date>;
+  token_hash: Buffer;
+  user_id: number;
+}
+
 export interface GpdataSyncRun {
   changed: Generated<number | null>;
   detail: Generated<string | null>;
@@ -46,27 +82,6 @@ export interface SatelliteName {
   website: string;
 }
 
-export interface UserEnrollment {
-  created_at: Generated<Date>;
-  created_by: Generated<number | null>;
-  expires_at: Date;
-  token_hash: Buffer;
-  user_id: number;
-}
-
-export interface UserPasskey {
-  backed_up: Generated<number>;
-  created_at: Generated<Date>;
-  credential_id: Buffer;
-  id: Generated<number>;
-  last_used_at: Generated<Date | null>;
-  name: string;
-  public_key: Buffer;
-  sign_count: Generated<number>;
-  transports: Generated<string | null>;
-  user_id: number;
-}
-
 export interface Users {
   callsign: Generated<string | null>;
   created_at: Generated<Date>;
@@ -81,28 +96,13 @@ export interface Users {
   wildapricot_contact_id: Generated<number | null>;
 }
 
-export interface UserSession {
-  created_at: Generated<Date>;
-  expires_at: Date;
-  last_seen_at: Generated<Date>;
-  token_hash: Buffer;
-  user_id: number;
-}
-
-export interface WebauthnChallenge {
-  challenge: Buffer;
-  expires_at: Date;
-  purpose: "enrollment" | "sign_in";
-  user_id: Generated<number | null>;
-}
-
 export interface DB {
+  auth_passkey: AuthPasskey;
+  auth_passkey_challenge: AuthPasskeyChallenge;
+  auth_passkey_link: AuthPasskeyLink;
+  auth_session: AuthSession;
   gpdata_sync_run: GpdataSyncRun;
   satellite: Satellite;
   satellite_name: SatelliteName;
-  user_enrollment: UserEnrollment;
-  user_passkey: UserPasskey;
-  user_session: UserSession;
   users: Users;
-  webauthn_challenge: WebauthnChallenge;
 }

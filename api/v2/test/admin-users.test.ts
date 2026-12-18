@@ -180,7 +180,7 @@ describe('/api/v2/admin/users', () => {
       expect(url.startsWith(`${TEST_SITE_URL}/admin/enroll#`)).toBe(true);
       expect(url.split('#')[1]).toMatch(/^[A-Za-z0-9_-]{43}$/);
       expect(new Date(expires_at).getTime() - Date.now()).toBeGreaterThan(23 * 3600_000);
-      const row = await app.db.selectFrom('user_enrollment').select(['user_id', 'created_by']).executeTakeFirstOrThrow();
+      const row = await app.db.selectFrom('auth_passkey_link').select(['user_id', 'created_by']).executeTakeFirstOrThrow();
       expect(row).toEqual({ user_id: id, created_by: adminId });
 
       const token = url.split('#')[1];

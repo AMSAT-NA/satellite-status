@@ -64,7 +64,7 @@ describe('/api/v2/auth', () => {
       expect(done.json().data).toMatchObject({ username: 'admin', is_admin: true });
       expect(done.cookies.find((c) => c.name === 'amsat_session')).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Strict' });
 
-      const stored = await app.db.selectFrom('user_passkey').selectAll().execute();
+      const stored = await app.db.selectFrom('auth_passkey').selectAll().execute();
       expect(stored).toHaveLength(1);
       expect(stored[0]).toMatchObject({ user_id: adminId, name: 'MacBook', transports: 'internal,hybrid' });
       expect(stored[0]!.credential_id.toString('base64url')).toBe(authenticator.id);
@@ -76,7 +76,7 @@ describe('/api/v2/auth', () => {
 
     it('stores only a hash of the link token', async () => {
       const { token } = await createEnrollment(app.db, adminId, null);
-      const rows = await app.db.selectFrom('user_enrollment').select('token_hash').execute();
+      const rows = await app.db.selectFrom('auth_passkey_link').select('token_hash').execute();
       expect(rows).toHaveLength(1);
       expect(rows[0]!.token_hash).toHaveLength(32);
       expect(rows[0]!.token_hash.toString('base64url')).not.toBe(token);
@@ -84,7 +84,7 @@ describe('/api/v2/auth', () => {
 
     it('refuses an expired link, a replaced link, an unknown one, and one for a disabled user', async () => {
       const expired = await createEnrollment(app.db, adminId, null);
-      await app.db.updateTable('user_enrollment').set({ expires_at: sql<Date>`NOW() - INTERVAL 1 SECOND` }).execute();
+      await app.db.updateTable('auth_passkey_link').set({ expires_at: sql<Date>`NOW() - INTERVAL 1 SECOND` }).execute();
 
       const replaced = await createEnrollment(app.db, adminId, null);
       await createEnrollment(app.db, adminId, null);
@@ -114,7 +114,7 @@ describe('/api/v2/auth', () => {
         expect(done.json().error.code).toBe('passkey_not_accepted');
         expect(done.cookies).toHaveLength(0);
       }
-      expect(await app.db.selectFrom('user_passkey').selectAll().execute()).toHaveLength(0);
+      expect(await app.db.selectFrom('auth_passkey').selectAll().execute()).toHaveLength(0);
     });
 
     it("won't take another user's challenge", async () => {
@@ -142,7 +142,7 @@ describe('/api/v2/auth', () => {
   describe('passkey sign-in', () => {
     it('signs in with a registered passkey, without a username, and records it', async () => {
       const authenticator = await enroll(app, adminId);
-      await app.db.deleteFrom('user_session').execute();
+      await app.db.deleteFrom('auth_session').execute();
 
       const started = await post(app, '/api/v2/auth/passkey/options');
       expect(started.statusCode).toBe(200);
@@ -158,17 +158,17 @@ describe('/api/v2/auth', () => {
 
       const user = await app.db.selectFrom('users').select('last_login_at').where('id', '=', adminId).executeTakeFirstOrThrow();
       expect(user.last_login_at).not.toBeNull();
-      const passkey = await app.db.selectFrom('user_passkey').select(['sign_count', 'last_used_at']).executeTakeFirstOrThrow();
+      const passkey = await app.db.selectFrom('auth_passkey').select(['sign_count', 'last_used_at']).executeTakeFirstOrThrow();
       expect(passkey.sign_count).toBe(1);
       expect(passkey.last_used_at).not.toBeNull();
     });
 
     it('stores only a hash of the session token', async () => {
       const authenticator = await enroll(app, adminId);
-      await app.db.deleteFrom('user_session').execute();
+      await app.db.deleteFrom('auth_session').execute();
       const response = await passkeySignIn(app, authenticator);
       const token = response.cookies.find((c) => c.name === 'amsat_session')!.value;
-      const rows = await app.db.selectFrom('user_session').select('token_hash').execute();
+      const rows = await app.db.selectFrom('auth_session').select('token_hash').execute();
       expect(rows).toHaveLength(1);
       expect(rows[0]!.token_hash).toHaveLength(32);
       expect(rows[0]!.token_hash.toString('base64url')).not.toBe(token);
@@ -218,7 +218,7 @@ describe('/api/v2/auth', () => {
     it('refuses an expired challenge', async () => {
       const authenticator = await enroll(app, adminId);
       const started = await post(app, '/api/v2/auth/passkey/options');
-      await app.db.updateTable('webauthn_challenge').set({ expires_at: sql<Date>`NOW() - INTERVAL 1 SECOND` }).execute();
+      await app.db.updateTable('auth_passkey_challenge').set({ expires_at: sql<Date>`NOW() - INTERVAL 1 SECOND` }).execute();
       const credential = authenticator.get(started.json().data.options);
       expect((await post(app, '/api/v2/auth/passkey/sign-in', { credential })).statusCode).toBe(401);
     });
@@ -272,14 +272,14 @@ describe('/api/v2/auth', () => {
       const { cookie } = await signIn(app, 'admin');
       const me = () => app.inject({ method: 'GET', url: '/api/v2/auth/me', headers: { cookie } });
 
-      await app.db.updateTable('user_session').set({ last_seen_at: sql<Date>`NOW() - INTERVAL 119 MINUTE` }).execute();
+      await app.db.updateTable('auth_session').set({ last_seen_at: sql<Date>`NOW() - INTERVAL 119 MINUTE` }).execute();
       expect((await me()).statusCode).toBe(200);
       // That request counted as use, so last_seen_at moved forward.
-      await app.db.updateTable('user_session').set({ last_seen_at: sql<Date>`NOW() - INTERVAL 121 MINUTE` }).execute();
+      await app.db.updateTable('auth_session').set({ last_seen_at: sql<Date>`NOW() - INTERVAL 121 MINUTE` }).execute();
       expect((await me()).statusCode).toBe(401);
 
       const second = await signIn(app, 'admin');
-      await app.db.updateTable('user_session').set({ expires_at: sql<Date>`NOW() - INTERVAL 1 SECOND` }).execute();
+      await app.db.updateTable('auth_session').set({ expires_at: sql<Date>`NOW() - INTERVAL 1 SECOND` }).execute();
       expect((await app.inject({ method: 'GET', url: '/api/v2/auth/me', headers: second })).statusCode).toBe(401);
     });
 

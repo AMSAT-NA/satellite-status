@@ -63,10 +63,10 @@ export function userHandle(userId: number): Uint8Array<ArrayBuffer> {
 
 /** Stores a fresh single-use challenge and returns it. */
 async function newChallenge(db: Database, purpose: Purpose, userId: number | null): Promise<Uint8Array<ArrayBuffer>> {
-  await db.deleteFrom('webauthn_challenge').where(sql<boolean>`expires_at <= NOW()`).execute();
+  await db.deleteFrom('auth_passkey_challenge').where(sql<boolean>`expires_at <= NOW()`).execute();
   const challenge = randomBytes(32);
   await db
-    .insertInto('webauthn_challenge')
+    .insertInto('auth_passkey_challenge')
     .values({
       challenge,
       purpose,
@@ -88,7 +88,7 @@ async function consumeChallenge(db: Database, challenge: string, purpose: Purpos
     return false;
   }
   let query = db
-    .deleteFrom('webauthn_challenge')
+    .deleteFrom('auth_passkey_challenge')
     .where('challenge', '=', bytes)
     .where('purpose', '=', purpose)
     .where(sql<boolean>`expires_at > NOW()`);
@@ -117,7 +117,7 @@ export async function signInOptions(db: Database, rp: RelyingParty): Promise<Pub
  */
 export async function verifySignIn(db: Database, rp: RelyingParty, response: AuthenticationResponseJSON): Promise<number | null> {
   const passkey = await db
-    .selectFrom('user_passkey')
+    .selectFrom('auth_passkey')
     .select(['id', 'user_id', 'credential_id', 'public_key', 'sign_count', 'transports'])
     .where('credential_id', '=', Buffer.from(response.id, 'base64url'))
     .executeTakeFirst();
@@ -154,7 +154,7 @@ export async function verifySignIn(db: Database, rp: RelyingParty, response: Aut
   }
 
   await db
-    .updateTable('user_passkey')
+    .updateTable('auth_passkey')
     .set({
       sign_count: verified.authenticationInfo.newCounter,
       backed_up: verified.authenticationInfo.credentialBackedUp ? 1 : 0,
@@ -178,11 +178,11 @@ export async function createEnrollment(
   const token = randomBytes(32).toString('base64url');
   await db.transaction().execute(async (trx) => {
     await trx
-      .deleteFrom('user_enrollment')
+      .deleteFrom('auth_passkey_link')
       .where((eb) => eb.or([eb('user_id', '=', userId), eb(sql`expires_at`, '<=', sql`NOW()`)]))
       .execute();
     await trx
-      .insertInto('user_enrollment')
+      .insertInto('auth_passkey_link')
       .values({
         token_hash: sha256(token),
         user_id: userId,
@@ -192,7 +192,7 @@ export async function createEnrollment(
       .execute();
   });
   const row = await db
-    .selectFrom('user_enrollment')
+    .selectFrom('auth_passkey_link')
     .select('expires_at')
     .where('token_hash', '=', sha256(token))
     .executeTakeFirstOrThrow();
@@ -213,7 +213,7 @@ export interface Enrollment {
 /** The enrolling user for an unexpired link, or null. Disabled users get null. */
 export async function findEnrollment(db: Database, token: string): Promise<Enrollment | null> {
   const row = await db
-    .selectFrom('user_enrollment as e')
+    .selectFrom('auth_passkey_link as e')
     .innerJoin('users as u', 'u.id', 'e.user_id')
     .select(['u.id as user_id', 'u.username', 'u.display_name'])
     .where('e.token_hash', '=', sha256(token))
@@ -230,7 +230,7 @@ export async function enrollmentOptions(
   enrollment: Enrollment,
 ): Promise<PublicKeyCredentialCreationOptionsJSON> {
   const existing = await db
-    .selectFrom('user_passkey')
+    .selectFrom('auth_passkey')
     .select(['credential_id', 'transports'])
     .where('user_id', '=', enrollment.user_id)
     .execute();
@@ -286,7 +286,7 @@ export async function completeEnrollment(
     return await db.transaction().execute(async (trx) => {
     // Only one registration per link, however many tabs race for it.
     const used = await trx
-      .deleteFrom('user_enrollment')
+      .deleteFrom('auth_passkey_link')
       .where('token_hash', '=', sha256(token))
       .where(sql<boolean>`expires_at > NOW()`)
       .executeTakeFirst();
@@ -294,7 +294,7 @@ export async function completeEnrollment(
       return false;
     }
     await trx
-      .insertInto('user_passkey')
+      .insertInto('auth_passkey')
       .values({
         user_id: enrollment.user_id,
         credential_id: Buffer.from(info.credential.id, 'base64url'),

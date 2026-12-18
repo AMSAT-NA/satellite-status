@@ -630,9 +630,10 @@ TBD:
       passkeys only, with no passwords and no email sign-in. Admins make
       one-time sign-in links (24 hours) for new users and new devices;
       a command on the server prints one when nobody can sign in.
-      Database iteration 2b adds the user_passkey, user_enrollment and
-      webauthn_challenge tables, run by hand on azure193 before this
-      merged. v1's admin login is unchanged. (Issue #75, PR #114)
+      Database iteration 2b adds the auth_passkey, auth_passkey_link and
+      auth_passkey_challenge tables and renames the (empty) user_session
+      table to auth_session, so sign-in tables share an auth_ prefix; run
+      by hand on azure193 before this merged. v1's admin login is unchanged. (Issue #75, PR #114)
     - frontend-v2 starts: the React Router app in frontend/v2 with the
       admin's passkey sign-in, the sign-in link page and the Users pages
       (list, add, edit details, grant or remove admin, disable, sign-in

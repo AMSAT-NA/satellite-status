@@ -6,7 +6,7 @@ import type { Database } from '../db/index.js';
 
 /**
  * Database-backed sign-in sessions (docs/agents/admin-auth.md). The browser
- * holds a random token; user_session stores only its SHA-256, so a copy of
+ * holds a random token; auth_session stores only its SHA-256, so a copy of
  * the database can't be replayed as a session. Times are compared in SQL,
  * against the database clock, so the API and database can't disagree.
  */
@@ -36,7 +36,7 @@ function tokenHash(token: string): Buffer {
 export async function createSession(db: Database, userId: number): Promise<string> {
   const token = randomBytes(32).toString('base64url');
   await db
-    .insertInto('user_session')
+    .insertInto('auth_session')
     .values({
       token_hash: tokenHash(token),
       user_id: userId,
@@ -54,7 +54,7 @@ export async function createSession(db: Database, userId: number): Promise<strin
 export async function findSessionUser(db: Database, token: string): Promise<SessionUser | null> {
   const hash = tokenHash(token);
   const row = await db
-    .selectFrom('user_session as s')
+    .selectFrom('auth_session as s')
     .innerJoin('users as u', 'u.id', 's.user_id')
     .select([
       'u.id',
@@ -73,7 +73,7 @@ export async function findSessionUser(db: Database, token: string): Promise<Sess
   }
   if (Number(row.idle_seconds) >= TOUCH_AFTER_SECONDS) {
     await db
-      .updateTable('user_session')
+      .updateTable('auth_session')
       .set({ last_seen_at: sql<Date>`NOW()` })
       .where('token_hash', '=', hash)
       .execute();
@@ -83,7 +83,7 @@ export async function findSessionUser(db: Database, token: string): Promise<Sess
 
 /** Ends one session (sign-out). */
 export async function deleteSession(db: Database, token: string): Promise<void> {
-  await db.deleteFrom('user_session').where('token_hash', '=', tokenHash(token)).execute();
+  await db.deleteFrom('auth_session').where('token_hash', '=', tokenHash(token)).execute();
 }
 
 /**
@@ -91,7 +91,7 @@ export async function deleteSession(db: Database, token: string): Promise<void> 
  * request: used when a passkey is removed (a lost device).
  */
 export async function deleteUserSessions(db: Database, userId: number, keepToken?: string): Promise<void> {
-  let query = db.deleteFrom('user_session').where('user_id', '=', userId);
+  let query = db.deleteFrom('auth_session').where('user_id', '=', userId);
   if (keepToken !== undefined) {
     query = query.where('token_hash', '!=', tokenHash(keepToken));
   }
@@ -101,7 +101,7 @@ export async function deleteUserSessions(db: Database, userId: number, keepToken
 /** Removes expired sessions. Called on sign-in, so the table stays small. */
 export async function purgeExpiredSessions(db: Database): Promise<void> {
   await db
-    .deleteFrom('user_session')
+    .deleteFrom('auth_session')
     .where((eb) =>
       eb.or([
         eb(sql`expires_at`, '<=', sql`NOW()`),

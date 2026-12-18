@@ -112,12 +112,12 @@ abstract class TestCase extends PHPUnitTestCase
     protected function resetDatabase(): void
     {
         // TRUNCATE rather than DELETE so AUTO_INCREMENT counters reset and
-        // ids are stable across runs. user_session (api-v2 sign-in)
+        // ids are stable across runs. auth_session (api-v2 sign-in)
         // references users, and InnoDB won't TRUNCATE a table another table
         // references, even an empty one, so foreign key checks are off for
         // the duration.
         $this->db->query('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (['satellite', 'satellite_name', 'user_session', 'user_passkey', 'user_enrollment', 'webauthn_challenge', 'users', 'gpdata_sync_run'] as $table) {
+        foreach (['satellite', 'satellite_name', 'auth_session', 'auth_passkey', 'auth_passkey_link', 'auth_passkey_challenge', 'users', 'gpdata_sync_run'] as $table) {
             if (!$this->db->query("TRUNCATE TABLE `{$table}`")) {
                 throw new \RuntimeException("TRUNCATE {$table} failed: {$this->db->error}");
             }

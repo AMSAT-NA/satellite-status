@@ -37,10 +37,10 @@ const passkeys = new Map<number, SoftAuthenticator>();
 /** Empties users, their sessions, passkeys and links. */
 export async function resetUsers(app: TestApp) {
   passkeys.clear();
-  await app.db.deleteFrom('webauthn_challenge').execute();
-  await app.db.deleteFrom('user_enrollment').execute();
-  await app.db.deleteFrom('user_passkey').execute();
-  await app.db.deleteFrom('user_session').execute();
+  await app.db.deleteFrom('auth_passkey_challenge').execute();
+  await app.db.deleteFrom('auth_passkey_link').execute();
+  await app.db.deleteFrom('auth_passkey').execute();
+  await app.db.deleteFrom('auth_session').execute();
   await app.db.deleteFrom('users').execute();
 }
 

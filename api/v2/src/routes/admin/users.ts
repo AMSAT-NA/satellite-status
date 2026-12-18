@@ -213,7 +213,7 @@ export const adminUserRoutes: FastifyPluginAsyncTypebox<AdminUserRoutesOptions> 
 
         await trx.updateTable('users').set(changes).where('id', '=', id).execute();
         if (body.is_admin === false || body.disabled === true) {
-          await trx.deleteFrom('user_session').where('user_id', '=', id).execute();
+          await trx.deleteFrom('auth_session').where('user_id', '=', id).execute();
         }
         return 'ok' as const;
       });
@@ -278,7 +278,7 @@ export const adminUserRoutes: FastifyPluginAsyncTypebox<AdminUserRoutesOptions> 
         return sendError(reply, 404, 'not_found', `No user with id ${id}.`);
       }
       const rows = await app.db
-        .selectFrom('user_passkey')
+        .selectFrom('auth_passkey')
         .select(['id', 'name', 'created_at', 'last_used_at', 'backed_up'])
         .where('user_id', '=', id)
         .orderBy('created_at')
@@ -313,14 +313,14 @@ export const adminUserRoutes: FastifyPluginAsyncTypebox<AdminUserRoutesOptions> 
       const { id, passkeyId } = request.params;
       const me = request.sessionUser!;
       const outcome = await app.db.transaction().execute(async (trx) => {
-        const passkeys = await trx.selectFrom('user_passkey').select('id').where('user_id', '=', id).forUpdate().execute();
+        const passkeys = await trx.selectFrom('auth_passkey').select('id').where('user_id', '=', id).forUpdate().execute();
         if (!passkeys.some((p) => p.id === passkeyId)) {
           return 'not_found' as const;
         }
         if (id === me.id && passkeys.length === 1) {
           return 'last_passkey' as const;
         }
-        await trx.deleteFrom('user_passkey').where('id', '=', passkeyId).execute();
+        await trx.deleteFrom('auth_passkey').where('id', '=', passkeyId).execute();
         return 'ok' as const;
       });
       if (outcome === 'not_found') {

@@ -37,7 +37,7 @@ keeps and unlocks with a fingerprint, face or PIN. Why:
 
 - Can't be phished: the browser only uses a passkey on the site it was
   made for (`SITE_URL`'s host).
-- Nothing worth stealing on the server: `user_passkey` holds public keys.
+- Nothing worth stealing on the server: `auth_passkey` holds public keys.
   No hashes to crack, no password reuse, no credential stuffing.
 - Magic links were ruled out as a way to sign in: they make an inbox as
   good as a password, and need outbound email we don't run.
@@ -49,13 +49,13 @@ How it works (`api/v2/src/auth/passkeys.ts`, on `@simplewebauthn/server`):
   `POST /auth/passkey/sign-in` checks the signed answer. User
   verification is required. Failures all say the same thing, whether the
   passkey is unknown, its user is disabled, or the signature is bad.
-- **Challenges** (`webauthn_challenge`) are random, single-use, expire
+- **Challenges** (`auth_passkey_challenge`) are random, single-use, expire
   after 5 minutes, and are tied to their purpose (and, for enrollment, to
   the user), so an answer can't be replayed or reused elsewhere.
 - **Getting a passkey: enrollment links.** An admin makes a one-time link
   on the user's page (`POST /admin/users/{id}/enrollment`). It's valid for
   24 hours, works once, and a new link cancels the old one. Only its
-  SHA-256 is stored (`user_enrollment`). The token is after the `#`
+  SHA-256 is stored (`auth_passkey_link`). The token is after the `#`
   (`/admin/enroll#<token>`), so it never reaches a server log or a
   Referer header. Opening it lets the person register a passkey and signs
   them in. The same link adds a passkey for another device; each person
@@ -78,10 +78,13 @@ How it works (`api/v2/src/auth/passkeys.ts`, on `@simplewebauthn/server`):
   host don't work on another, so production passkeys belong to
   `status.amsat.org`.
 
+All sign-in tables start with `auth_` (Matt, 2026-12-18): `auth_session`,
+`auth_passkey`, `auth_passkey_link`, `auth_passkey_challenge`.
+
 ## Sessions
 
 - Sign-in creates a random 32-byte token. The browser gets it in a cookie;
-  the database stores only its SHA-256 (`user_session.token_hash`). A
+  the database stores only its SHA-256 (`auth_session.token_hash`). A
   leaked database copy can't be replayed as a session.
 - **Stored in MariaDB, not in memory**, so a redeploy doesn't sign anyone
   out and no signing secret has to be configured.

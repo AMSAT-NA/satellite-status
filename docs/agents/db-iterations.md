@@ -18,7 +18,7 @@ before the catalog audit (#26 step 1) is finished.
 |---|---|---|---|
 | 1 | Every table and the database default to `utf8mb4` / `utf8mb4_uca1400_ai_ci` (#26 decision 6) | nothing | `2026_12_13_1_utf8mb4.sql` (ran in production 2026-12-18) |
 | 2 | `users` gets #75's columns, plus `user_session` for api-v2 sign-in | nothing | `2026_12_13_2_users_for_v2_admin.sql` (ran in production 2026-12-18) |
-| 2b | Passkey sign-in: `user_passkey`, `user_enrollment`, `webauthn_challenge` (admin-auth.md) | iteration 2 | `2026_12_18_passkeys.sql` |
+| 2b | Passkey sign-in: `auth_passkey`, `auth_passkey_link`, `auth_passkey_challenge`; `user_session` recreated as `auth_session` (admin-auth.md) | iteration 2 | `2026_12_18_passkeys.sql` |
 | 3 | The catalog split: `mode_category`, `spacecraft`, `mode`, `spacecraft_mode`, populated from the audit | the catalog audit and #26's open questions | later |
 | 4 | Observations point at `spacecraft_mode` (FK, new status vocabulary, comment columns), tables renamed | iteration 3 | later |
 | 5 | At the v2 admin release: drop `users.password` (api-v2 is passkeys only, so nothing reads it once v1's admin is gone) | v1 admin retired | later |
@@ -53,7 +53,10 @@ how). There are no automatic backups of the production database
 5. **`db/schema.sql` is the target state,** written as if every migration
    has run. Until one has run in production, production is behind it;
    record the date it ran in the PR or issue.
-6. **No `utf8mb3`** in `db/schema.sql` or in a migration dated after
+6. **Sign-in tables start with `auth_`** (Matt, 2026-12-18): `auth_session`,
+   `auth_passkey`, `auth_passkey_link`, `auth_passkey_challenge`. `users`
+   keeps its name; everything else refers to it.
+7. **No `utf8mb3`** in `db/schema.sql` or in a migration dated after
    iteration 1. CI's `migration-dry-run` job fails on it.
 
 ## utf8mb4 notes (iteration 1)

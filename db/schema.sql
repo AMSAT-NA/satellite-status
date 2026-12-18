@@ -96,20 +96,20 @@ CREATE TABLE `users` (
 -- api-v2 sign-in sessions (docs/agents/admin-auth.md). Only the SHA-256 of
 -- the cookie's token is stored. Expires at expires_at (12 h after sign-in)
 -- or 2 h after last_seen_at, whichever comes first.
-CREATE TABLE `user_session` (
+CREATE TABLE `auth_session` (
   `token_hash`   binary(32) NOT NULL,
   `user_id`      int(11)    NOT NULL,
   `created_at`   timestamp  NOT NULL DEFAULT current_timestamp(),
   `last_seen_at` timestamp  NOT NULL DEFAULT current_timestamp(),
   `expires_at`   timestamp  NOT NULL,
   PRIMARY KEY (`token_hash`),
-  KEY `idx_user_session_user_id` (`user_id`),
-  CONSTRAINT `fk_user_session_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+  KEY `idx_auth_session_user_id` (`user_id`),
+  CONSTRAINT `fk_auth_session_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
--- Passkeys, enrollment links and WebAuthn challenges for api-v2 sign-in
+-- Passkeys, sign-in links and WebAuthn challenges for api-v2 sign-in
 -- (db/migrations/2026_12_18_passkeys.sql, docs/agents/admin-auth.md).
-CREATE TABLE `user_passkey` (
+CREATE TABLE `auth_passkey` (
   `id`            int(11)          NOT NULL AUTO_INCREMENT,
   `user_id`       int(11)          NOT NULL,
   -- WebAuthn credential ids are at most 1023 bytes.
@@ -124,12 +124,12 @@ CREATE TABLE `user_passkey` (
   `created_at`    timestamp        NOT NULL DEFAULT current_timestamp(),
   `last_used_at`  timestamp        NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_user_passkey_credential_id` (`credential_id`),
-  KEY `idx_user_passkey_user_id` (`user_id`),
-  CONSTRAINT `fk_user_passkey_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+  UNIQUE KEY `uq_auth_passkey_credential_id` (`credential_id`),
+  KEY `idx_auth_passkey_user_id` (`user_id`),
+  CONSTRAINT `fk_auth_passkey_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
-CREATE TABLE `user_enrollment` (
+CREATE TABLE `auth_passkey_link` (
   `token_hash` binary(32) NOT NULL,
   `user_id`    int(11)    NOT NULL,
   -- The admin who made the link; NULL when made on the server (break-glass).
@@ -137,19 +137,19 @@ CREATE TABLE `user_enrollment` (
   `created_at` timestamp  NOT NULL DEFAULT current_timestamp(),
   `expires_at` timestamp  NOT NULL,
   PRIMARY KEY (`token_hash`),
-  KEY `idx_user_enrollment_user_id` (`user_id`),
-  KEY `idx_user_enrollment_created_by` (`created_by`),
-  CONSTRAINT `fk_user_enrollment_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_user_enrollment_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+  KEY `idx_auth_passkey_link_user_id` (`user_id`),
+  KEY `idx_auth_passkey_link_created_by` (`created_by`),
+  CONSTRAINT `fk_auth_passkey_link_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_auth_passkey_link_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
-CREATE TABLE `webauthn_challenge` (
+CREATE TABLE `auth_passkey_challenge` (
   `challenge`  binary(32)                    NOT NULL,
   `purpose`    enum('sign_in','enrollment')  NOT NULL,
   -- Enrollment challenges belong to the user being enrolled.
   `user_id`    int(11)                       DEFAULT NULL,
   `expires_at` timestamp                     NOT NULL,
   PRIMARY KEY (`challenge`),
-  KEY `idx_webauthn_challenge_user_id` (`user_id`),
-  CONSTRAINT `fk_webauthn_challenge_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+  KEY `idx_auth_passkey_challenge_user_id` (`user_id`),
+  CONSTRAINT `fk_auth_passkey_challenge_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
