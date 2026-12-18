@@ -674,4 +674,4 @@ CHANGE LOG:
       contacts/me comes back without custom fields (the first real
       sign-in showed no call sign or member number), and logs which
       field names WildApricot sent, never their values, to trace a
-      missing field. (Issue #44, PR #TBD)
+      missing field. (Issue #44, PR #121)
