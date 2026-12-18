@@ -1,6 +1,9 @@
+import type { WildApricotConfig } from './auth/wildapricot.js';
+
 /**
  * Runtime configuration from the environment. Uses the same MYSQL_*
- * and SITE_URL variables as the v1 API, so api-v2 reads the deploy `.env` unchanged.
+ * and SITE_URL variables as the v1 API, plus WILDAPRICOT_* for member
+ * sign-in (docs/agents/wildapricot-auth.md).
  */
 export interface Config {
   port: number;
@@ -13,6 +16,7 @@ export interface Config {
     password: string;
     database: string;
   };
+  wildApricot: WildApricotConfig;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -37,6 +41,28 @@ function siteUrl(value: string): string {
   return url.origin;
 }
 
+/** An https origin (WildApricot only works over https). */
+function httpsOrigin(value: string, name: string): string {
+  let url: URL | undefined;
+  try {
+    url = new URL(value);
+  } catch {
+    // reported below
+  }
+  if (url === undefined || url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error(`${name} must be https:// + host only (e.g. https://launch.amsat.org), got "${value}".`);
+  }
+  return url.origin;
+}
+
+function positiveInteger(value: string, name: string): number {
+  const parsed = Number(value);
+  if (!/^[0-9]+$/.test(value) || !Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new Error(`${name} must be a number, got "${value}".`);
+  }
+  return parsed;
+}
+
 function port(value: string | undefined, fallback: number, name: string): number {
   if (value === undefined || value === '') {
     return fallback;
@@ -58,6 +84,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       user: required(env, 'MYSQL_USER'),
       password: required(env, 'MYSQL_PASSWORD'),
       database: required(env, 'MYSQL_DATABASE'),
+    },
+    wildApricot: {
+      siteUrl: httpsOrigin(required(env, 'WILDAPRICOT_SITE_URL'), 'WILDAPRICOT_SITE_URL'),
+      accountId: positiveInteger(required(env, 'WILDAPRICOT_ACCOUNT_ID'), 'WILDAPRICOT_ACCOUNT_ID'),
+      clientId: required(env, 'WILDAPRICOT_CLIENT_ID'),
+      clientSecret: required(env, 'WILDAPRICOT_CLIENT_SECRET'),
     },
   };
 }

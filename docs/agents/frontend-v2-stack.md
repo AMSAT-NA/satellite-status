@@ -131,6 +131,10 @@ the v2 admin replaces it, so both share `/admin`, one section at a time:
   uses passkeys (`admin-auth.md`). They share no session.
 - **At the end,** when the last v1 admin page is replaced, the rule becomes
   `PathPrefix(/admin)` and v1's admin is deleted.
+- **`/account`** (member sign-in and account, #44, `wildapricot-auth.md`)
+  is the first non-admin page. Traefik sends it to frontend-v2 alongside
+  the admin paths, and CD's deploy check probes it. It loads its data in
+  the browser, like the admin.
 - The public pages' paths, and when they replace frontend-v1's `/`, are
   decided when they're built.
 

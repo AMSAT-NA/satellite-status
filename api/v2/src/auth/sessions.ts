@@ -22,10 +22,14 @@ export const SESSION_IDLE_MINUTES = 120;
 /** last_seen_at is only rewritten when it's at least this old. */
 const TOUCH_AFTER_SECONDS = 60;
 
+/** How a session was started. Admin endpoints need a passkey session. */
+export type SignInMethod = 'passkey' | 'wildapricot';
+
 export interface SessionUser {
   id: number;
   username: string;
   is_admin: boolean;
+  method: SignInMethod;
 }
 
 function tokenHash(token: string): Buffer {
@@ -33,13 +37,14 @@ function tokenHash(token: string): Buffer {
 }
 
 /** Starts a session for a user and returns the token for the cookie. */
-export async function createSession(db: Database, userId: number): Promise<string> {
+export async function createSession(db: Database, userId: number, method: SignInMethod): Promise<string> {
   const token = randomBytes(32).toString('base64url');
   await db
     .insertInto('auth_session')
     .values({
       token_hash: tokenHash(token),
       user_id: userId,
+      method,
       expires_at: sql<Date>`NOW() + INTERVAL ${sql.lit(SESSION_ABSOLUTE_HOURS)} HOUR`,
     })
     .execute();
@@ -60,6 +65,7 @@ export async function findSessionUser(db: Database, token: string): Promise<Sess
       'u.id',
       'u.username',
       'u.is_admin',
+      's.method',
       sql<number>`TIMESTAMPDIFF(SECOND, s.last_seen_at, NOW())`.as('idle_seconds'),
     ])
     .where('s.token_hash', '=', hash)
@@ -78,7 +84,7 @@ export async function findSessionUser(db: Database, token: string): Promise<Sess
       .where('token_hash', '=', hash)
       .execute();
   }
-  return { id: row.id, username: row.username, is_admin: row.is_admin === 1 };
+  return { id: row.id, username: row.username, is_admin: row.is_admin === 1, method: row.method };
 }
 
 /** Ends one session (sign-out). */

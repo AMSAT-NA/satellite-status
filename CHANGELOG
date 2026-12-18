@@ -647,3 +647,17 @@ CHANGE LOG:
       rest of /admin, the satellite pages, stays on v1's admin until
       each part is replaced; the two link to each other. Deploy checks
       that both answer on their own paths. (Issue #75, PR #118)
+    - AMSAT members can sign in with WildApricot: "Sign in with
+      launch.amsat.org" on the new /account page sends them to AMSAT's
+      WildApricot site and back. Only current members (Active or
+      PendingRenewal) get in. Their name, call sign and member number
+      are copied from their AMSAT profile at every sign-in; their email
+      isn't stored. The account page shows those details, or asks them
+      to add a valid call sign to their profile. A WildApricot sign-in
+      never opens the admin, which still needs a passkey. api-v2 now
+      needs WILDAPRICOT_SITE_URL, WILDAPRICOT_ACCOUNT_ID,
+      WILDAPRICOT_CLIENT_ID and WILDAPRICOT_CLIENT_SECRET. Database
+      iteration 2c (2026_12_18_wildapricot_sign_in.sql) makes
+      users.email nullable and adds users.amsat_member_number and
+      auth_session.method; it has to run in production before this
+      merges. (Issue #44, PR #TBD)

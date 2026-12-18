@@ -33,6 +33,8 @@ describe('OpenAPI document', () => {
       '/api/v2/auth/passkey/options',
       '/api/v2/auth/passkey/sign-in',
       '/api/v2/auth/sign-out',
+      '/api/v2/auth/wildapricot/callback',
+      '/api/v2/auth/wildapricot/start',
       '/api/v2/health',
     ]);
     expect(doc.paths['/api/v2/health'].get.responses).toHaveProperty('503');

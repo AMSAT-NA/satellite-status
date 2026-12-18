@@ -55,7 +55,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                 </td>
                 <td>{user.display_name ?? ''}</td>
                 <td>{user.callsign ?? ''}</td>
-                <td>{user.email}</td>
+                <td>{user.email ?? ''}</td>
                 <td>{status(user)}</td>
                 <td>{formatTime(user.last_login_at)}</td>
               </tr>

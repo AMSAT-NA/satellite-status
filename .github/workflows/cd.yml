@@ -280,6 +280,10 @@ jobs:
           APP_COMMIT_SHA=${{ github.sha }}
           GPDATA_SYNC_TOKEN=${{ secrets.GPDATA_SYNC_TOKEN }}
           GPDATA_FEED_URL=${{ vars.GPDATA_FEED_URL }}
+          WILDAPRICOT_SITE_URL=${{ vars.WILDAPRICOT_SITE_URL }}
+          WILDAPRICOT_ACCOUNT_ID=${{ vars.WILDAPRICOT_ACCOUNT_ID }}
+          WILDAPRICOT_CLIENT_ID=${{ vars.WILDAPRICOT_CLIENT_ID }}
+          WILDAPRICOT_CLIENT_SECRET=${{ secrets.WILDAPRICOT_CLIENT_SECRET }}
           ENVEOF
           # Deploy timestamp isn't a GitHub Actions expression value, so it's
           # appended separately (outside the quoted heredoc) rather than
@@ -382,6 +386,19 @@ jobs:
           S=$(curl -s -o /tmp/v1 -w "%{http_code}" "$SITE/admin/login.php")
           echo "/admin/login.php -> $S"; [ "$S" = "200" ]
           ! grep -q 'Sign in with a passkey' /tmp/v1
+
+      # Member sign-in (#44, docs/agents/wildapricot-auth.md): the account
+      # page reaches frontend-v2, and api-v2 sends sign-in to WildApricot.
+      - name: Check the member account page and WildApricot sign-in
+        run: |
+          SITE="${{ vars.SITE_URL }}"
+          curl -sf --retry 6 --retry-delay 5 --retry-all-errors -o /dev/null "$SITE/account"
+          LOCATION=$(curl -s -o /dev/null -w "%{redirect_url}" "$SITE/api/v2/auth/wildapricot/start")
+          echo "start -> $LOCATION"
+          case "$LOCATION" in
+            "${{ vars.WILDAPRICOT_SITE_URL }}/sys/login/OAuthLogin?"*) ;;
+            *) echo "::error title=wildapricot::/api/v2/auth/wildapricot/start doesn't redirect to WildApricot"; exit 1 ;;
+          esac
 
   # ── Discord: deploy result ───────────────────────────────────────────────────
   # Needs the DISCORD_WEBHOOK_URL Actions secret (org-level). Silent if unset.

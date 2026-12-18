@@ -202,9 +202,12 @@ export interface paths {
                             data: {
                                 id: number;
                                 username: string;
-                                email: string;
+                                /** @description Null for members who signed in with WildApricot: their email isn't stored. */
+                                email: string | null;
                                 display_name: string | null;
                                 callsign: string | null;
+                                /** @description From WildApricot, for members. */
+                                amsat_member_number: string | null;
                                 is_admin: boolean;
                                 /** Format: date-time */
                                 created_at: string;
@@ -461,9 +464,12 @@ export interface paths {
                             data: {
                                 id: number;
                                 username: string;
-                                email: string;
+                                /** @description Null for members who signed in with WildApricot: their email isn't stored. */
+                                email: string | null;
                                 display_name: string | null;
                                 callsign: string | null;
+                                /** @description From WildApricot, for members. */
+                                amsat_member_number: string | null;
                                 is_admin: boolean;
                                 /** Format: date-time */
                                 created_at: string;
@@ -623,7 +629,7 @@ export interface paths {
         };
         /**
          * The signed-in user
-         * @description The user the session cookie belongs to; 401 when signed out or the session has ended.
+         * @description The user the session cookie belongs to, and how they signed in; 401 when signed out or the session has ended.
          */
         get: {
             parameters: {
@@ -644,14 +650,21 @@ export interface paths {
                             data: {
                                 id: number;
                                 username: string;
-                                email: string;
+                                /** @description Null for members who signed in with WildApricot: their email isn't stored. */
+                                email: string | null;
                                 display_name: string | null;
                                 callsign: string | null;
+                                /** @description From WildApricot, for members. */
+                                amsat_member_number: string | null;
                                 is_admin: boolean;
                                 /** Format: date-time */
                                 created_at: string;
                                 last_login_at: string | null;
                                 disabled_at: string | null;
+                            };
+                            session: {
+                                /** @description How this session was started. The admin needs a passkey session. */
+                                method: "passkey" | "wildapricot";
                             };
                         };
                     };
@@ -671,6 +684,84 @@ export interface paths {
                             };
                         };
                     };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/auth/wildapricot/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sign in with WildApricot
+         * @description A link for the browser, not an API call: redirects to AMSAT's WildApricot sign-in page, which sends the member back to /callback.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/auth/wildapricot/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return from WildApricot
+         * @description Where WildApricot sends the member back. Checks the state, reads their contact record, and starts a session (amsat_session cookie). Always redirects to /account, with ?sign_in=<reason> if it didn't work.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    code?: string;
+                    state?: string;
+                    error?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -709,9 +800,12 @@ export interface paths {
                             data: {
                                 id: number;
                                 username: string;
-                                email: string;
+                                /** @description Null for members who signed in with WildApricot: their email isn't stored. */
+                                email: string | null;
                                 display_name: string | null;
                                 callsign: string | null;
+                                /** @description From WildApricot, for members. */
+                                amsat_member_number: string | null;
                                 is_admin: boolean;
                                 /** Format: date-time */
                                 created_at: string;
@@ -791,9 +885,12 @@ export interface paths {
                             data: {
                                 id: number;
                                 username: string;
-                                email: string;
+                                /** @description Null for members who signed in with WildApricot: their email isn't stored. */
+                                email: string | null;
                                 display_name: string | null;
                                 callsign: string | null;
+                                /** @description From WildApricot, for members. */
+                                amsat_member_number: string | null;
                                 is_admin: boolean;
                                 /** Format: date-time */
                                 created_at: string;
@@ -925,9 +1022,12 @@ export interface paths {
                             data: {
                                 id: number;
                                 username: string;
-                                email: string;
+                                /** @description Null for members who signed in with WildApricot: their email isn't stored. */
+                                email: string | null;
                                 display_name: string | null;
                                 callsign: string | null;
+                                /** @description From WildApricot, for members. */
+                                amsat_member_number: string | null;
                                 is_admin: boolean;
                                 /** Format: date-time */
                                 created_at: string;

@@ -7,10 +7,12 @@ import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 
 import type { Database } from './db/index.js';
 import { sendError } from './auth/request.js';
+import type { WildApricotClient } from './auth/wildapricot.js';
 import { adminRoutes } from './routes/admin/index.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { versionsRoutes } from './routes/versions.js';
+import { wildApricotRoutes } from './routes/wildapricot.js';
 import { API_VERSION } from './version.js';
 
 declare module 'fastify' {
@@ -26,6 +28,8 @@ export interface AppOptions {
   db: Database;
   /** Public base URL, scheme + host, no trailing slash (SITE_URL). */
   siteUrl: string;
+  /** Member sign-in (docs/agents/wildapricot-auth.md); tests pass a fake. */
+  wildApricot: WildApricotClient;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -75,7 +79,7 @@ export async function buildApp(options: AppOptions) {
       },
       tags: [
         { name: 'Status', description: 'Service health' },
-        { name: 'Auth', description: 'Sign-in sessions (cookie amsat_session)' },
+        { name: 'Auth', description: 'Sign-in (passkeys, or WildApricot for members) and sessions (cookie amsat_session)' },
         { name: 'Admin: users', description: 'Who can sign in, and who is an admin. Admins only.' },
       ],
     },
@@ -93,6 +97,11 @@ export async function buildApp(options: AppOptions) {
     }),
   });
   await app.register(authRoutes, { prefix: `${API_PREFIX}/auth`, siteUrl: options.siteUrl });
+  await app.register(wildApricotRoutes, {
+    prefix: `${API_PREFIX}/auth/wildapricot`,
+    siteUrl: options.siteUrl,
+    wildApricot: options.wildApricot,
+  });
   await app.register(adminRoutes, { prefix: `${API_PREFIX}/admin`, siteUrl: options.siteUrl });
   // /api (versions index) and /api/v2/ (v2's root); see routes/versions.ts.
   await app.register(versionsRoutes, { siteUrl: options.siteUrl });
