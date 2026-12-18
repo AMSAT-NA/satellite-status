@@ -46,20 +46,6 @@ export interface SatelliteName {
   website: string;
 }
 
-export interface Users {
-  callsign: Generated<string | null>;
-  created_at: Generated<Date>;
-  disabled_at: Generated<Date | null>;
-  display_name: Generated<string | null>;
-  email: string;
-  id: Generated<number>;
-  is_admin: Generated<number>;
-  last_login_at: Generated<Date | null>;
-  password: string;
-  username: string;
-  wildapricot_contact_id: Generated<number | null>;
-}
-
 export interface UserEnrollment {
   created_at: Generated<Date>;
   created_by: Generated<number | null>;
@@ -81,6 +67,20 @@ export interface UserPasskey {
   user_id: number;
 }
 
+export interface Users {
+  callsign: Generated<string | null>;
+  created_at: Generated<Date>;
+  disabled_at: Generated<Date | null>;
+  display_name: Generated<string | null>;
+  email: string;
+  id: Generated<number>;
+  is_admin: Generated<number>;
+  last_login_at: Generated<Date | null>;
+  password: string;
+  username: string;
+  wildapricot_contact_id: Generated<number | null>;
+}
+
 export interface UserSession {
   created_at: Generated<Date>;
   expires_at: Date;
@@ -92,7 +92,7 @@ export interface UserSession {
 export interface WebauthnChallenge {
   challenge: Buffer;
   expires_at: Date;
-  purpose: 'enrollment' | 'sign_in';
+  purpose: "enrollment" | "sign_in";
   user_id: Generated<number | null>;
 }
 
