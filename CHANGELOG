@@ -624,8 +624,6 @@ CHANGE LOG:
       release. No v1 API change. (Issue #75, PR #109)
     - README: added Rinko, a QQ/Telegram bot, to the "Known API consumers"
       list. Docs only. (PR #113)
-
-TBD:
     - frontend-v2 starts: the React Router app in frontend/v2 with the
       admin sign-in page and the Users pages (list, add, edit details,
       grant or remove admin, disable, set a password), on api-v2. Its API
