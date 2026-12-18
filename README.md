@@ -137,6 +137,7 @@ Projects known to use the API. Building something on it? Open an issue or PR, or
 | OscarWatch | [GitHub](https://github.com/magicbug/OscarWatch-Tracker) | Peter Goodhall |
 | SkyRoof | [ve3nea.github.io/SkyRoof](https://ve3nea.github.io/SkyRoof) | Alex Shovkoplyas, VE3NEA |
 | ArkSignal | [arksignal.net](https://arksignal.net) | ArkSignal |
+| Rinko (QQ/Telegram bot) | [GitHub](https://github.com/Ives-Natsume/CiRCLE_sat_bot) | Ives-Natsume |
 
 Available API surfaces:
 - `GET /api/v1/catalog.php` lists satellites with links and optional report statistics.

@@ -602,3 +602,5 @@ CHANGE LOG:
     - README: added Look4Sat, OscarWatch, SkyRoof and ArkSignal to the
       "Known API consumers" list, from clients seen in Cloudflare traffic.
       Docs only. (PR #112)
+    - README: added Rinko, a QQ/Telegram bot, to the "Known API consumers"
+      list. Docs only. (PR #TBD)
