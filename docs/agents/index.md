@@ -12,6 +12,6 @@ from reading the code or git history alone.
 * [api-v1-v2-dividing-line.md](api-v1-v2-dividing-line.md) - api-v2 in TypeScript; what still goes into v1; paging for the grid's full window; v2 admin first
 * [issue-convention.md](issue-convention.md) - Issue title prefixes (api-v1, api-v2, frontend-v1, frontend-v2, db, docs) and their matching labels
 * [api-v2-stack.md](api-v2-stack.md) - What api-v2 is built with (Node 26, Fastify, TypeBox, Kysely, Vitest) and why; generated database types
-* [frontend-v2-stack.md](frontend-v2-stack.md) - What frontend-v2 is built with (React Router 8 framework mode on Vite, TypeScript), why not Next.js, its security rules, and where it's served
+* [frontend-v2-stack.md](frontend-v2-stack.md) - What frontend-v2 is built with (React Router 8 framework mode on Vite, TypeScript), why not Next.js, its security rules, where it's served, and how it shares /admin with v1's admin
 * [admin-auth.md](admin-auth.md) - api-v2 passkey sign-in, enrollment links and break-glass, sessions, admin guard, CSRF and rate limits; the users table changes
 * [db-iterations.md](db-iterations.md) - The order of v2's database migrations (utf8mb4, users, passkeys, then the #26 catalog split) and the rules every production migration follows

@@ -641,3 +641,11 @@ CHANGE LOG:
       (Issue #75, PR #114)
     - api-v2's sign-in and admin endpoints are always on: the
       ADMIN_ENABLED flag is removed. (PR #114)
+
+TBD:
+    - The v2 admin goes live: CD builds and deploys frontend-v2, and
+      Traefik sends its pages (/admin/sign-in, /admin/sign-out,
+      /admin/enroll, /admin/users) and its /assets/ files to it. The
+      rest of /admin, the satellite pages, stays on v1's admin until
+      each part is replaced; the two link to each other. Deploy checks
+      that both answer on their own paths. (Issue #75, PR #TBD)

@@ -1,5 +1,6 @@
 import { redirect } from 'react-router';
 
+import { ADMIN_HOME } from '~/api/auth';
 import { api } from '~/api/client';
 
 /** POST-only: ends the session, then shows the sign-in page. */
@@ -9,7 +10,7 @@ export async function clientAction() {
 }
 
 export async function clientLoader() {
-  return redirect('/admin');
+  return redirect(ADMIN_HOME);
 }
 
 export default function SignOut() {

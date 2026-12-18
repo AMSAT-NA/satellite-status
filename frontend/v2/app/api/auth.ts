@@ -16,14 +16,28 @@ export function handleAuthFailure(response: Response, request: Request): void {
 }
 
 /**
+ * The v2 admin's sections under /admin. Production routes only these to
+ * frontend-v2; the rest of /admin is still v1's admin (deploy/docker-compose.yml).
+ */
+export const ADMIN_PATHS = ['users'] as const;
+
+/** Where the v2 admin starts: its first section. */
+export const ADMIN_HOME = '/admin/users';
+
+/** v1's admin (satellites), a separate app until it's replaced. */
+export const V1_ADMIN = '/admin/';
+
+const NEXT_PATTERN = new RegExp(`^/admin/(${ADMIN_PATHS.join('|')})(/|\\?|$)`);
+
+/**
  * Where to go after signing in: the page that sent the user to sign in, if
- * it's an admin page on this site, else the dashboard. Anything else
- * (another site, "//evil.example") is ignored, so the link can't be used to
- * send someone elsewhere.
+ * it's one of the v2 admin's pages, else the Users page. Anything else
+ * (another site, "//evil.example", v1's pages) is ignored, so the link can't
+ * be used to send someone elsewhere.
  */
 export function safeNext(next: string | null): string {
-  if (next !== null && /^\/admin(\/|\?|$)/.test(next) && !next.startsWith('//')) {
+  if (next !== null && NEXT_PATTERN.test(next)) {
     return next;
   }
-  return '/admin';
+  return ADMIN_HOME;
 }

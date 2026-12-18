@@ -1,6 +1,7 @@
 import { startRegistration } from '@simplewebauthn/browser';
 import { Form, redirect, useNavigation } from 'react-router';
 
+import { ADMIN_HOME } from '~/api/auth';
 import { api, errorMessage } from '~/api/client';
 import { guessDeviceName, passkeyErrorMessage } from '~/api/passkeys';
 import type { Route } from './+types/enroll';
@@ -63,7 +64,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
   // The link is used up; keep it out of the history.
   history.replaceState(null, '', location.pathname);
-  return redirect('/admin');
+  return redirect(ADMIN_HOME);
 }
 
 export default function Enroll({ loaderData, actionData }: Route.ComponentProps) {

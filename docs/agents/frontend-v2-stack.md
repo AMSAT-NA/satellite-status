@@ -98,13 +98,39 @@ parses untrusted requests, so the frontend server is kept small:
   first-party and `SameSite=Strict`, and no CORS is needed
   (`admin-auth.md`). The browser calls `/api/v2` directly; server-rendered
   public pages call api-v2 over the internal Docker network.
-- **The admin takes over `/admin` at the release** that retires
-  `frontend/v1/admin/` (#75). Until then frontend-v2 isn't built or
-  routed in production (no CD step yet).
-- **Locally,** `npm run dev` in `frontend/v2` serves the app and proxies
-  `/api` to api-v2, presenting api-v2's origin so the cookie and Origin
-  check behave as behind Traefik. `docker compose` builds the production
-  image for CI's smoke test.
+- **Deployed by CD** like the other images (`cd.yml`: build, push to
+  ACR, `deploy/docker-compose.yml`). Deploy checks the routing below
+  through the public URL.
+- **Locally,** run api-v2 with `SITE_URL` set to the page origin the
+  browser sees (`http://localhost:5173` for `npm run dev`, which proxies
+  `/api` to it), because passkeys are bound to that origin
+  (`frontend/v2/README.md`). `docker compose` builds the production image
+  for CI's smoke test.
+
+## Sharing /admin with v1
+
+v1's admin (`frontend/v1/admin/`, the satellite pages) stays live until
+the v2 admin replaces it, so both share `/admin`, one section at a time:
+
+- **Traefik sends only the v2 admin's own paths to frontend-v2**:
+  `/admin/sign-in`, `/admin/sign-out`, `/admin/enroll` and `/admin/users`
+  (with anything after them), plus its built files under `/assets/`
+  (`deploy/docker-compose.yml`, priority 25 over v1's catch-all 10).
+  Everything else under `/admin` (`/admin/`, the `.php` pages,
+  `/admin/assets/`) still reaches v1.
+- **Adding a v2 section** means adding it in three places: `app/routes.ts`,
+  `ADMIN_PATHS` in `app/api/auth.ts` (where sign-in may return to), and the
+  Traefik rule. CD's deploy check probes the routing.
+- **No v2 route at `/admin` itself** while v1 owns it; the v2 admin starts
+  at `/admin/users`. Links to v1 are plain `<a href>` (a full page load),
+  never client-side links, and the v1 dashboard links to Users.
+- **No `/__manifest` requests:** `routeDiscovery: { mode: 'initial' }`
+  puts every route in the first page, so the browser never asks the server
+  for paths Traefik would send to v1.
+- **Separate sign-ins.** v1's admin keeps its password login; the v2 admin
+  uses passkeys (`admin-auth.md`). They share no session.
+- **At the end,** when the last v1 admin page is replaced, the rule becomes
+  `PathPrefix(/admin)` and v1's admin is deleted.
 - The public pages' paths, and when they replace frontend-v1's `/`, are
   decided when they're built.
 
