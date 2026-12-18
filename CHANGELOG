@@ -678,4 +678,4 @@ CHANGE LOG:
     - WildApricot sign-in reads the call sign and member number from
       WildApricot's Public API (publicview/v1 contacts/me), since the
       Admin API's contacts/me leaves custom fields out for a member's
-      own sign-in and won't let them read their full record. (Issue #44, PR #TBD)
+      own sign-in and won't let them read their full record. (Issue #44, PR #122)
