@@ -629,7 +629,8 @@ TBD:
       grant or remove admin, disable, set a password), on api-v2. Its API
       types are generated from api-v2's OpenAPI document, now committed as
       api/v2/openapi.json. CI builds and tests it; it isn't deployed yet.
-      (Issue #75)
+      (Issue #75, PR #114)
     - api-v2's sign-in and admin endpoints are always on: the
       ADMIN_ENABLED flag is removed. Merged after the users migration ran
       in production. A too-short password now gets a plain-language error.
+      (PR #114)
