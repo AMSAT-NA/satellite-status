@@ -679,3 +679,12 @@ CHANGE LOG:
       WildApricot's Public API (publicview/v1 contacts/me), since the
       Admin API's contacts/me leaves custom fields out for a member's
       own sign-in and won't let them read their full record. (Issue #44, PR #122)
+
+2026-12-19:
+    - The local docker-compose.yml's db gets MYSQL_HOST: db and the same
+      TCP healthcheck as production, so CI runs under the production
+      condition. CD_NOTES.md now gives the real cause of the first
+      deploy's healthcheck failure (MYSQL_HOST=db in db's .env points the
+      mariadb client at itself over TCP), not azure193's networking, and
+      db-iterations.md adds the -hlocalhost rule for root commands in db.
+      No production or deploy change. (PR #123)

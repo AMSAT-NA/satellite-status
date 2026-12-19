@@ -289,7 +289,8 @@ they share the same push/PR trigger.
 ### Healthcheck decision
 
 `db` already had a healthcheck (`healthcheck.sh --connect --innodb_initialized`
-from the official MariaDB image).  Added healthchecks to `frontend` and `api`:
+from the official MariaDB image; since replaced by a TCP check, see
+`CD_NOTES.md`).  Added healthchecks to `frontend` and `api`:
 
 - **`frontend`**: `curl -f http://localhost/` — confirms Apache is serving PHP.
 - **`api`**: `curl -f http://localhost/api/v1/health.php` — confirms Apache is
