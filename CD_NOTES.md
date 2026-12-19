@@ -207,51 +207,57 @@ deleted, `db-data` volume destroyed) before this change, so the next deploy
 is a genuinely clean first-boot init on 12.3 — no migration path from an
 11.4 data directory needs to be considered.
 
-## `db` healthcheck: TCP loopback on azure193, `healthcheck.sh` everywhere else
+## `db` healthcheck: TCP to `127.0.0.1`, in both compose files
 
-The first production deploy to azure193 surfaced a healthcheck failure that
-turned out to be specific to that host, not to MariaDB or to this repo's
-config. Ruled out during investigation:
+The first production deploy to azure193 surfaced a `db` healthcheck
+failure: every `healthcheck.sh` call was refused with "Access denied for
+user 'healthcheck'", from the container's bridge IP (observed as
+`172.20.0.2`). Ruled out during investigation: the MariaDB version (11.4
+and 12.3), volume state (fresh `db-data`), `MARIADB_RANDOM_ROOT_PASSWORD=yes`
+and `healthcheck.sh --su-mysql`.
 
-- MariaDB version (reproduced identically on both 11.4 and 12.3)
-- Volume state (reproduced on a completely fresh `db-data` volume)
-- The root password approach (`MARIADB_RANDOM_ROOT_PASSWORD=yes` is
-  documented by upstream as compatible with `healthcheck.sh`)
-- The `--su-mysql` flag to `healthcheck.sh` (tried, same access-denied error)
+**Root cause** (found 2026-12-19, during gpdata's first deploy, and
+reproduced on a GitHub runner and locally; see amsat-it-infra
+`docs/agents/GOTCHAS.md`, "`MYSQL_HOST=db` in the shared `.env` redirects
+the `mariadb` client inside the `db` container"): `db` reads the same
+`.env` as the apps (`env_file: .env`), so it has `MYSQL_HOST=db` in its
+environment. The `mariadb` client, which `healthcheck.sh` uses, takes
+`MYSQL_HOST` as its default host. Inside `db`, a client call without `-h`
+therefore connects over TCP to `db`, i.e. to itself through the bridge IP,
+instead of through the socket. The image creates the `healthcheck` user
+only for `localhost`, `127.0.0.1` and `::1`, so that login is refused.
 
-**Root cause**: on azure193, `docker exec` routes MariaDB client connections
-through the container's Docker bridge network IP (observed as `172.20.0.2`)
-rather than through the unix socket, regardless of how the socket is
-specified on the command line. `healthcheck.sh` connects as the
-`healthcheck` user, which MariaDB's entrypoint grants only as
-`healthcheck@localhost`, `healthcheck@127.0.0.1`, and `healthcheck@::1` —
-none of which match a connection arriving from the bridge IP, so every
-`docker exec healthcheck.sh` call fails with access denied. This is a
-behavior of this specific Azure VM's Docker/network setup, not a MariaDB bug
-or a misconfiguration in this repo. It isn't isolated to this stack either —
-every other service on azure193 that needs a healthcheck (e.g. uptime-kuma)
-also uses an HTTP/TCP check rather than anything socket-based, because no
-socket-based healthcheck works there via `docker exec`.
+An earlier version of this section blamed azure193's Docker networking
+("`docker exec` routes connections through the bridge IP regardless of
+the socket"). That was wrong: nothing about azure193 is involved, and any
+host shows the same failure once `db` has `MYSQL_HOST` set.
 
-**Fix**: `deploy/docker-compose.yml`'s `db` healthcheck now connects over TCP
-to `127.0.0.1` using the app database credentials (`MYSQL_USER`/
-`MYSQL_PASSWORD`, already present via `env_file: .env`) instead of invoking
-`healthcheck.sh`:
+**Fix**: the `db` healthcheck connects over TCP to `127.0.0.1` as the app
+user, which works whatever `MYSQL_HOST` says:
 
 ```yaml
 healthcheck:
   test: ["CMD", "mariadb", "-h", "127.0.0.1", "-u", "${MYSQL_USER}", "-p${MYSQL_PASSWORD}", "--silent", "-e", "SELECT 1;"]
 ```
 
-This has been running healthily in production on azure193 since being
-applied manually; this change syncs the repo to match.
+`deploy/docker-compose.yml` has used this since the first deploy. The root
+`docker-compose.yml` (local dev and the CI smoke test) now does too, with
+the local credentials, and gives `db` `MYSQL_HOST: db`, so CI runs under
+the production condition instead of hiding it. (Until 2026-12-19 the root
+file kept `healthcheck.sh` and had no `MYSQL_HOST` in `db`, on the belief
+that only azure193 needed the workaround.)
 
-The root `docker-compose.yml` (local dev and the CI smoke-test job)
-deliberately keeps `healthcheck.sh` unchanged — socket connections behave
-normally on GitHub Actions runners and on local dev machines, so there's no
-reason to carry azure193's workaround into environments that don't need it.
-The two compose files using different healthcheck mechanisms for the same
-service is intentional, not drift.
+**Other effects of `MYSQL_HOST` in `db`**:
+
+- `db/schema.sql` and `db/seed.sql` are `.sql` init files, which the
+  entrypoint runs over the socket, so the first-boot init is unaffected.
+  Don't add a `.sh` init script without connecting with `-hlocalhost`
+  (`MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb -uroot -hlocalhost`): without
+  it the script fails, Compose restarts `db`, and the entrypoint skips the
+  rest of the init on a half-made volume while `db` still turns healthy.
+- A root command run by hand in `db` needs `-hlocalhost`. Dumps, loads and
+  migrations as the app user work either way (`docs/agents/db-iterations.md`).
+- The production database initialized correctly and needs no rebuild.
 
 As part of the same fix, `MARIADB_AUTO_UPGRADE=1` is now set for `db` in both
 compose files (via `.env` for `deploy/docker-compose.yml`, generated in

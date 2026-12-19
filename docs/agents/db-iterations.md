@@ -59,6 +59,23 @@ how). There are no automatic backups of the production database
    keeps its name; everything else refers to it.
 7. **No `utf8mb3`** in `db/schema.sql` or in a migration dated after
    iteration 1. CI's `migration-dry-run` job fails on it.
+8. **Root commands in `db` need `-hlocalhost`.** `db` reads the same
+   `.env` as the apps, so it has `MYSQL_HOST=db`, and the `mariadb` client
+   takes that as its default host: without `-h` it connects over TCP to
+   itself instead of through the socket, and logins that exist only for
+   `localhost` (root, the `healthcheck` user) are refused. Production
+   has a random root password (`MARIADB_RANDOM_ROOT_PASSWORD=yes`), so
+   there root isn't used at all. Run dumps,
+   loads and migrations as the app user, as in rule 1
+   (`-u"$MYSQL_USER" -p"$MYSQL_PASSWORD"`), which works over TCP. Where
+   root is really needed (local dev only), add `-hlocalhost`, or
+   `docker compose exec -e MYSQL_HOST=localhost db ...`. The local
+   `docker-compose.yml` sets `MYSQL_HOST: db` in `db` too, so this
+   behaves the same locally and in CI. Any init script added to
+   `docker-entrypoint-initdb.d` should be `.sql`; a `.sh` one must
+   connect with `-hlocalhost` or it fails silently on first boot.
+   Background: `CD_NOTES.md` ("`db` healthcheck") and amsat-it-infra
+   `docs/agents/CONVENTIONS.md` ("App .env and MariaDB").
 
 ## utf8mb4 notes (iteration 1)
 

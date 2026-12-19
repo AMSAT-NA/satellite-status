@@ -155,6 +155,11 @@ services:
       MARIADB_USER: satellite
       MARIADB_PASSWORD: satellite
       MARIADB_AUTO_UPGRADE: "1"
+      # As on azure193, where db reads the same .env as the apps: the
+      # mariadb client takes MYSQL_HOST as its default host, so CI runs
+      # under the production condition. Root commands in db need
+      # -hlocalhost (docs/agents/db-iterations.md).
+      MYSQL_HOST: db
     ports:
       - "3307:3306"
     volumes:
@@ -162,7 +167,10 @@ services:
       - ./db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
       - ./db/seed.sql:/docker-entrypoint-initdb.d/002-seed.sql:ro
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      # Same check as deploy/docker-compose.yml. healthcheck.sh can't be
+      # used with MYSQL_HOST set: the client then connects to db over TCP,
+      # where the healthcheck user (localhost only) is refused.
+      test: ["CMD", "mariadb", "-h", "127.0.0.1", "-usatellite", "-psatellite", "--silent", "-e", "SELECT 1;"]
       interval: 5s
       timeout: 5s
       retries: 20

@@ -108,6 +108,10 @@ Both `phpunit` and `playwright` use MariaDB 11 as a service container. The healt
 `healthcheck.sh --connect --innodb_initialized`, which is bundled in the MariaDB 11 image.
 A secondary `until mysql ... do sleep 1; done` loop in the job steps guards against the rare case
 where the health check passes before the user/database is fully provisioned.
+These service containers have no `MYSQL_HOST`, so `healthcheck.sh` works there. The compose
+stack used by `docker-compose-smoke` is different: its `db` has `MYSQL_HOST: db`, like
+production, and uses the TCP healthcheck from `deploy/docker-compose.yml` (see `CD_NOTES.md`,
+"`db` healthcheck").
 
 ### Branch protection
 
