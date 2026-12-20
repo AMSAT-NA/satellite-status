@@ -14,6 +14,12 @@ code (`api/v1/lib/gpdata_sync.php`), run daily by the scheduler in the
 needs `Authorization: Bearer <GPDATA_SYNC_TOKEN>`. Every run is a row in
 `gpdata_sync_run`.
 
+The feed is gpdata's OMM JSON bulletin at
+`https://orbdata.amsat.org/gpdata/current/daily-bulletin.json`, set in
+the `GPDATA_FEED_URL` repository variable (no default in the code). It
+moved there from newark192.amsat.org in December 2026, when gpdata moved
+to azure193 (AMSAT-NA/gpdata).
+
 The v2 admin's GP data sync page (`/admin/gpdata-sync`, #75) replaces
 v1's dashboard "Sync now" button. Decided 2026-12-18.
 

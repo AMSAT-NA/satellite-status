@@ -688,3 +688,11 @@ CHANGE LOG:
       mariadb client at itself over TCP), not azure193's networking, and
       db-iterations.md adds the -hlocalhost rule for root commands in db.
       No production or deploy change. (PR #123)
+
+2026-12-20:
+    - The AMSAT GP feed moves from newark192.amsat.org to gpdata's new
+      home: GPDATA_FEED_URL is now
+      https://orbdata.amsat.org/gpdata/current/daily-bulletin.json (the
+      repository variable, written to the server's .env by CD). README
+      and docs/agents/gpdata-sync.md name the address. No code change.
+      (PR #TBD)
