@@ -692,4 +692,4 @@ CHANGE LOG:
 2026-12-20:
     - docs/agents/monitoring.md records the Uptime Kuma monitors for
       status.amsat.org: the site, api-v1 health (with data freshness),
-      api-v2 health and the frontend-v2 admin. Docs only.
+      api-v2 health and the frontend-v2 admin. Docs only. (PR #126)
