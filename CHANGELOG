@@ -688,3 +688,9 @@ CHANGE LOG:
       mariadb client at itself over TCP), not azure193's networking, and
       db-iterations.md adds the -hlocalhost rule for root commands in db.
       No production or deploy change. (PR #123)
+
+2026-12-20:
+    - docs/agents/monitoring.md records the Uptime Kuma monitors for
+      status.amsat.org: the site, api-v1 health (with data freshness),
+      and api-v2 health; frontend-v2 gets one once it serves public pages.
+      Docs only. (PR #126)
