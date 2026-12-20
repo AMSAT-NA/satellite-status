@@ -16,14 +16,14 @@
     "openapi": "npm run build && node scripts/export-openapi.mjs"
   },
   "dependencies": {
-    "@fastify/cookie": "^11.1.5",
+    "@fastify/cookie": "^11.1.6",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
     "@fastify/type-provider-typebox": "^6.3.1",
     "@simplewebauthn/server": "^14.2.1",
     "ajv-formats": "^3.0.1",
-    "fastify": "^5.12.9",
+    "fastify": "^5.12.10",
     "kysely": "^0.29.9",
     "mysql2": "^3.27.0",
     "typebox": "^1.4.9"
