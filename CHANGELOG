@@ -694,3 +694,9 @@ CHANGE LOG:
       status.amsat.org: the site, api-v1 health (with data freshness),
       and api-v2 health; frontend-v2 gets one once it serves public pages.
       Docs only. (PR #126)
+    - The AMSAT GP feed moves from newark192.amsat.org to gpdata's new
+      home: GPDATA_FEED_URL is now
+      https://orbdata.amsat.org/gpdata/current/daily-bulletin.json (the
+      repository variable, written to the server's .env by CD). README
+      and docs/agents/gpdata-sync.md name the address. No code change.
+      (PR #127)
