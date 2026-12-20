@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: Uptime Kuma monitors for status.amsat.org
-description: Which Kuma monitors watch satellite-status (site, api-v1, api-v2, frontend-v2), what each one catches, and the exact fields to type in.
+description: Which Kuma monitors watch satellite-status (site, api-v1, api-v2; frontend-v2 deferred), what each one catches, and the exact fields to type in.
 tags: [monitoring, kuma, health, ops]
 timestamp: 2026-12-20T00:00:00Z
 ---
@@ -11,7 +11,8 @@ timestamp: 2026-12-20T00:00:00Z
 status.amsat.org is four containers behind one host name (frontend v1,
 api v1, api-v2, frontend-v2), routed by path in Traefik. A check on the
 home page only proves frontend v1 answers, so each container that serves
-the public gets its own monitor at kuma.amsat.org.
+the public gets its own monitor at kuma.amsat.org (frontend-v2 waits; see
+"Not monitored yet").
 
 Kuma's monitors are set up by hand and are not in any repo
 (amsat-it-infra `docs/runbooks/deploy-service.md`). This file is the
@@ -25,7 +26,6 @@ slow answer doesn't page anyone.
 | satellite-status - site | HTTP(s) | `https://status.amsat.org/` | 200. Certificate Expiry Notification on | 1 minute |
 | satellite-status - api-v1 | HTTP(s) - Json Query | `https://status.amsat.org/api/v1/health.php` | Fields below | 5 minutes |
 | satellite-status - api-v2 | HTTP(s) | `https://status.amsat.org/api/v2/health` | 200 | 1 minute |
-| satellite-status - admin v2 | HTTP(s) | `https://status.amsat.org/admin/sign-in` | 200 | 5 minutes |
 
 What each one catches:
 
@@ -39,10 +39,6 @@ What each one catches:
   `/api/v2/health` answers 503 when the database is unreachable, so the
   status code alone is enough; no Json Query needed. Passkey sign-in, the
   v2 admin and WildApricot member sign-in all depend on it.
-- **admin v2**: the frontend-v2 container (React Router), which serves
-  `/admin/sign-in`, `/admin/dashboard` and the other v2 admin pages. The
-  page is public and needs no sign-in. It's the same URL the container's
-  own healthcheck and the deploy workflow use.
 
 ## api-v1 fields (Kuma 2)
 
@@ -85,7 +81,15 @@ API) before anything else. If it turns out a quiet day can legitimately
 pass with no reports, raise `API_HEALTH_STALE_AFTER_SECONDS` rather than
 dropping the check.
 
+All three were added in Kuma on 2026-12-20.
+
 ## Not monitored yet
+
+- frontend-v2 (React Router). Today it serves only the v2 admin
+  (`/admin/sign-in`, `/admin/dashboard` and so on) and `/account`, so it
+  isn't monitored yet (decided 2026-12-20). Once frontend-v2 serves
+  public, non-admin pages, add a monitor on one of those pages, and
+  record it in the table above in the same PR.
 
 - The daily gpdata sync (docs/agents/gpdata-sync.md) has no health field,
   so a sync that keeps failing doesn't alert. A freshness field in
