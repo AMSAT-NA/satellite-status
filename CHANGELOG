@@ -695,4 +695,4 @@ CHANGE LOG:
       https://orbdata.amsat.org/gpdata/current/daily-bulletin.json (the
       repository variable, written to the server's .env by CD). README
       and docs/agents/gpdata-sync.md name the address. No code change.
-      (PR #TBD)
+      (PR #127)
