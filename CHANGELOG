@@ -690,6 +690,10 @@ CHANGE LOG:
       No production or deploy change. (PR #123)
 
 2026-12-20:
+    - docs/agents/monitoring.md records the Uptime Kuma monitors for
+      status.amsat.org: the site, api-v1 health (with data freshness),
+      and api-v2 health; frontend-v2 gets one once it serves public pages.
+      Docs only. (PR #126)
     - The AMSAT GP feed moves from newark192.amsat.org to gpdata's new
       home: GPDATA_FEED_URL is now
       https://orbdata.amsat.org/gpdata/current/daily-bulletin.json (the
