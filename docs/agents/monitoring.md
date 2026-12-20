@@ -55,7 +55,7 @@ What each one catches:
 Json Query (JSONata):
 
 ```
-$exists(data.reason) ? data.status & ": " & data.reason : data.status
+data.reason ? data.status & ": " & data.reason : data.status
 ```
 
 Condition: `==`
@@ -72,8 +72,11 @@ type `ok` by hand. The query has no `"ok"` literal of its own for the same
 reason (gpdata hit this; its docs/agents/monitoring.md). Kuma 2's fail
 message includes the result, for example
 `JSON query does not pass (comparing degraded: stale_data == ok)`, so the
-alert says why. Tested with jsonata 2.2.0 (the version Kuma 2.5.13 uses)
-on an ok body and on both degraded reasons.
+alert says why. Tested through Kuma 2.5.13's own `evaluateJsonQuery`
+(`server/jsonata-sandbox.js`, jsonata 2.2.0) on an ok body and on both
+degraded reasons. The query has no `$` functions on purpose: a first
+version used `$exists(...)`, and a `$` lost in copying gives
+`Attempted to invoke a non-function` on a healthy site.
 
 If `stale_data` fires and the site is otherwise fine, check that report
 submission works (the status page's report form and `POST` to the v1
