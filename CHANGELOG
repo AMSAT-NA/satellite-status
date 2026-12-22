@@ -700,3 +700,8 @@ CHANGE LOG:
       repository variable, written to the server's .env by CD). README
       and docs/agents/gpdata-sync.md name the address. No code change.
       (PR #127)
+
+2026-12-22:
+    - Docs and comments now call AMSAT's private infrastructure repository
+      "AMSAT IT Internal repo", with no link, since this repo is public.
+      docs/agents/index.md records the rule. No app change. (PR #129)
