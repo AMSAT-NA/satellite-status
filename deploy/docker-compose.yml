@@ -48,7 +48,8 @@ services:
   # index, #38). Its router outranks v1's PathPrefix(`/api`) router
   # (priority 20) with priority 30, so those paths come here and
   # everything else under /api (all of /api/v1) still goes to v1. No
-  # change needed in amsat-it-infra: Traefik picks this up from the labels.
+  # change needed in the AMSAT IT Internal repo: Traefik picks this up
+  # from the labels.
   api-v2:
     image: amsatorg.azurecr.io/satellite-status-api-v2:latest
     restart: unless-stopped

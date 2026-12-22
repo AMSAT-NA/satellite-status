@@ -68,7 +68,7 @@ parses untrusted requests, so the frontend server is kept small:
   the browser.
 - **Dependencies stay current:** Dependabot covers `frontend/v2` (npm
   and its Dockerfile), and patch and minor updates auto-merge like the
-  rest of the repo (amsat-it-infra `IMAGE-UPDATES.md`, `REPO-SECURITY.md`). A React Router
+  rest of the repo (AMSAT IT Internal repo `IMAGE-UPDATES.md`, `REPO-SECURITY.md`). A React Router
   security release is applied promptly, not batched.
 - The container runs as a non-root user, like api-v2.
 - Every page sends `Content-Security-Policy: frame-ancestors 'none'`

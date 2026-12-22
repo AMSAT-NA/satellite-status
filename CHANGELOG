@@ -42,8 +42,8 @@ CHANGE LOG:
       page instead of the old PayPal campaign. (PR #13, commit d915c24)
     - Added a Traefik restart after each deploy to work around
       intermittent 504s (PR #18, commit 0d1880b). It was removed the same
-      day once the real cause was fixed in amsat-it-infra: Traefik was
-      routing to the wrong Docker network. (PR #19, commit 58b9cf2)
+      day once the real cause was fixed in the AMSAT IT Internal repo:
+      Traefik was routing to the wrong Docker network. (PR #19, commit 58b9cf2)
 2026-08-01:
     - Added deploy-time versioning (Issue #20): frontend footer now shows the
       last-deployed date/time and short commit SHA; API responses carry
@@ -568,7 +568,7 @@ CHANGE LOG:
       PR and under Security > Code scanning. PHP isn't covered (CodeQL
       doesn't support it); Composer dependencies stay covered by
       Dependabot alerts. Follows the AMSAT-NA repository security
-      standard in amsat-it-infra. No app change. (PR #102)
+      standard in the AMSAT IT Internal repo. No app change. (PR #102)
     - openapi.json is regenerated automatically: on every PR that changes
       api/v1, composer.json or composer.lock, a workflow regenerates
       api/v1/openapi.json with swagger-php in the same PHP image as CI,

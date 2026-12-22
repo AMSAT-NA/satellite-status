@@ -142,8 +142,8 @@ record.
 
 [.github/workflows/codeql.yml](/.github/workflows/codeql.yml) runs CodeQL (`security-extended` queries) for
 `actions` and `javascript-typescript` on every PR, on `main` and weekly. Results show on the PR and under
-Security → Code scanning. It follows the org standard in amsat-it-infra
-[`docs/agents/REPO-SECURITY.md`](https://github.com/AMSAT-NA/amsat-it-infra/blob/main/docs/agents/REPO-SECURITY.md)
+Security → Code scanning. It follows the org standard in the AMSAT IT Internal repo
+(`docs/agents/REPO-SECURITY.md`)
 and its template; change the template there first.
 
 - **PHP isn't covered.** CodeQL has no PHP support, so api/v1 and frontend/v1 are scanned only through

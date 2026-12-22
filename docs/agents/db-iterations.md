@@ -38,7 +38,7 @@ before the catalog audit (#26 step 1) is finished.
 
 Migrations are run by hand on azure193 (the header of each file says
 how). There are no automatic backups of the production database
-(amsat-it-infra `docs/backups.md`), so:
+(AMSAT IT Internal repo `docs/backups.md`), so:
 
 1. **Take a dump first** and copy it off the server:
    `docker compose exec -T db sh -c 'mariadb-dump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction "$MYSQL_DATABASE"' > pre-<migration>.sql`
@@ -74,7 +74,7 @@ how). There are no automatic backups of the production database
    behaves the same locally and in CI. Any init script added to
    `docker-entrypoint-initdb.d` should be `.sql`; a `.sh` one must
    connect with `-hlocalhost` or it fails silently on first boot.
-   Background: `CD_NOTES.md` ("`db` healthcheck") and amsat-it-infra
+   Background: `CD_NOTES.md` ("`db` healthcheck") and the AMSAT IT Internal repo's
    `docs/agents/CONVENTIONS.md` ("App .env and MariaDB").
 
 ## utf8mb4 notes (iteration 1)
