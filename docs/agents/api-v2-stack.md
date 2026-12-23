@@ -61,9 +61,9 @@ api-v2 is TypeScript (see `api-v1-v2-dividing-line.md`). Decided 2026-11-17.
 
 api-v2 runs as its own container, `satellite-status-api-v2`, on azure193.
 Traefik routes `status.amsat.org/api/v2/*` to it from the container's
-labels (`deploy/docker-compose.yml`). Nothing changes in amsat-it-infra:
-its Traefik only routes containers that set `traefik.enable=true` on the
-`traefik-public` network, and has no central routes to edit.
+labels (`deploy/docker-compose.yml`). Nothing changes in the
+AMSAT IT Internal repo: its Traefik only routes containers that set
+`traefik.enable=true` on the `traefik-public` network, and has no central routes to edit.
 
 - **Priority:** v1's router is `PathPrefix(/api)` at priority 20, which
   also matches `/api/v2`. api-v2's `PathPrefix(/api/v2)` router has

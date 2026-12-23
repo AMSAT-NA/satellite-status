@@ -4,6 +4,9 @@ Concept documents in this directory record decisions made about how this project
 and deployed. They give future agents (and humans) the *why* behind choices that aren't obvious
 from reading the code or git history alone.
 
+This repository is public. AMSAT's org-wide infrastructure docs are in a private repository: call it
+"AMSAT IT Internal repo" here, in docs, comments, workflows and PRs, and don't name or link it.
+
 # Concepts
 
 * [ci-pipeline.md](ci-pipeline.md) - GitHub Actions CI pipeline design decisions, plus CodeQL code scanning and the Dependabot-secret rule

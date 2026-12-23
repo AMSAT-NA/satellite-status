@@ -15,7 +15,7 @@ the public gets its own monitor at kuma.amsat.org (frontend-v2 waits; see
 "Not monitored yet").
 
 Kuma's monitors are set up by hand and are not in any repo
-(amsat-it-infra `docs/runbooks/deploy-service.md`). This file is the
+(AMSAT IT Internal repo `docs/runbooks/deploy-service.md`). This file is the
 record of what should be there. Retries 1 on every monitor, so a single
 slow answer doesn't page anyone.
 

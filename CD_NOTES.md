@@ -217,7 +217,7 @@ and 12.3), volume state (fresh `db-data`), `MARIADB_RANDOM_ROOT_PASSWORD=yes`
 and `healthcheck.sh --su-mysql`.
 
 **Root cause** (found 2026-12-19, during gpdata's first deploy, and
-reproduced on a GitHub runner and locally; see amsat-it-infra
+reproduced on a GitHub runner and locally; see the AMSAT IT Internal repo's
 `docs/agents/GOTCHAS.md`, "`MYSQL_HOST=db` in the shared `.env` redirects
 the `mariadb` client inside the `db` container"): `db` reads the same
 `.env` as the apps (`env_file: .env`), so it has `MYSQL_HOST=db` in its
@@ -295,7 +295,7 @@ produced persistent 504s despite the containers being healthy and the
 Docker labels being correct.
 
 **Fix**: `network: traefik-public` was added to Traefik's Docker provider
-config, in the `amsat-it-infra` repo (not this one). This pins Traefik to
+config, in the AMSAT IT Internal repo (not this one). This pins Traefik to
 always route via the `traefik-public` IP for any container that's on
 multiple networks, which is the correct configuration for any multi-stack
 setup on azure193 where services join both a stack-internal network and
@@ -309,7 +309,7 @@ was masking the real problem rather than fixing it, and it had a real cost —
 for every service behind Traefik on azure193 (uptime-kuma today, and
 whatever else gets added later), not just satellite-status. That's an
 unacceptable side effect to carry indefinitely once the actual fix is
-available. This PR should not be merged until the `amsat-it-infra` PR adding
+available. This PR should not be merged until the AMSAT IT Internal repo PR adding
 `network: traefik-public` is confirmed merged and working in production —
 merging this one first would remove the workaround before the real fix is
 in place and reintroduce the 504s.
