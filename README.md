@@ -138,7 +138,7 @@ Projects known to use the API. Building something on it? Open an issue or PR, or
 | SkyRoof | [ve3nea.github.io/SkyRoof](https://ve3nea.github.io/SkyRoof) | Alex Shovkoplyas, VE3NEA |
 | ArkSignal | [arksignal.net](https://arksignal.net) | ArkSignal |
 | Rinko (QQ/Telegram bot) | [GitHub](https://github.com/Ives-Natsume) | Ives-Natsume |
-| SatPass Planner | [GitHub](https://github.com/Tuareg0xFFFF/SatPass-PUB-) | Tuareg0xFFFF |
+| SatPass Planner | [GitHub](https://github.com/Tuareg0xFFFF/SatPass-PUB-) | Glenn |
 
 Available API surfaces:
 - `GET /api/v1/catalog.php` lists satellites with links and optional report statistics.
