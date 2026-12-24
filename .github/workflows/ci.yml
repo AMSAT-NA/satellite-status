@@ -207,7 +207,8 @@ jobs:
   # feed the sync would accept -- checked with the sync's own validation
   # (tools/check-gpdata-feed.php). Note: it depends on the live feed being
   # reachable, so a feed outage fails CI too; that's intended, since
-  # deploying against a dead feed would sync nothing.
+  # deploying against a dead feed would sync nothing. The check retries for
+  # about a minute, to ride out a gpdata deploy restarting the feed.
   check-gpdata-feed:
     needs: check-php-version
     runs-on: ubuntu-latest

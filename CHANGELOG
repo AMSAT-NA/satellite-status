@@ -701,7 +701,12 @@ CHANGE LOG:
       and docs/agents/gpdata-sync.md name the address. No code change.
       (PR #127)
 
-2026-12-22:
+2026-12-23:
     - Docs and comments now call AMSAT's private infrastructure repository
       "AMSAT IT Internal repo", with no link, since this repo is public.
       docs/agents/index.md records the rule. No app change. (PR #129)
+
+2026-12-24:
+    - CI's check-gpdata-feed retries the GP feed for about a minute, so a
+      gpdata deploy restarting the feed no longer fails this repo's CI or
+      deploy. A longer outage still does. No app change. (PR #138)
