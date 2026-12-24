@@ -710,3 +710,5 @@ CHANGE LOG:
     - CI's check-gpdata-feed retries the GP feed for about a minute, so a
       gpdata deploy restarting the feed no longer fails this repo's CI or
       deploy. A longer outage still does. No app change. (PR #138)
+    - README: added SatPass Planner to the known API consumers. Docs only.
+      (PR #139)
