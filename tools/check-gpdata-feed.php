@@ -12,10 +12,18 @@ declare(strict_types=1);
  * GPDATA_MIN_FEED_RECORDS records, each with AMSAT_NAME and a valid
  * NORAD_CAT_ID), so CI accepts exactly what a production run would.
  *
+ * A failed fetch is retried every 10 seconds for about a minute: gpdata's
+ * container regenerates its files when it restarts, so the feed is a 404
+ * for a few seconds during each gpdata deploy (seen 2026-12-23). An outage
+ * that outlasts the retries still fails. The sync itself doesn't retry.
+ *
  * Usage: GPDATA_FEED_URL=https://... php tools/check-gpdata-feed.php
  */
 
 require_once __DIR__ . '/../api/v1/lib/gpdata_sync.php';
+
+const FEED_ATTEMPTS = 7;
+const FEED_RETRY_SECONDS = 10;
 
 $url = gpdata_feed_url();
 
@@ -30,11 +38,18 @@ if (stripos($url, 'https://') !== 0) {
     exit(1);
 }
 
-try {
-    $records = gpdata_fetch_feed($url);
-} catch (GpdataFeedException $e) {
-    fwrite(STDERR, "::error title=check-gpdata-feed::{$e->getMessage()} ({$url})\n");
-    exit(1);
+for ($attempt = 1; ; $attempt++) {
+    try {
+        $records = gpdata_fetch_feed($url);
+        break;
+    } catch (GpdataFeedException $e) {
+        if ($attempt >= FEED_ATTEMPTS) {
+            fwrite(STDERR, "::error title=check-gpdata-feed::{$e->getMessage()} ({$url}), after {$attempt} attempts\n");
+            exit(1);
+        }
+        printf("Attempt %d of %d failed: %s. Retrying in %d s.\n", $attempt, FEED_ATTEMPTS, $e->getMessage(), FEED_RETRY_SECONDS);
+        sleep(FEED_RETRY_SECONDS);
+    }
 }
 
 $withId = count(array_filter($records, static fn (array $r): bool => $r['norad_cat_id'] !== null));
